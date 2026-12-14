@@ -64,6 +64,21 @@ The smoke run exercises both planners and a fresh reference on state 040. It tak
 
 The initial 100-state AR10 pass alone took roughly 14, 5 and 2 GPU-hours respectively. Use a fresh label when changing hardware or software. Reusing a label resumes completed states for the long runs. Omit the label for a timestamp. The wrappers isolate new outputs from the measurements distributed with this release.
 
+## Hardware and environment
+
+Every run used one GPU with no other work on it, in PyTorch eager mode with bf16.
+
+| GPU | Driver | Host | Used for |
+|---|---|---|---|
+| RTX 3090 (Ampere, 82 SMs, 24 GB) | 595.99 | not recorded | development, held-out and confirmation runs |
+| Second RTX 3090 | 595.99 | Core i7-9700 (8 cores), 32 GB RAM, Linux 7.0 | cross-machine and SM-count checks, matched budget, split control |
+| RTX 5090 (Blackwell, 170 SMs, 32 GB) | 580.178 | Core Ultra 7 265K (20 cores), 64 GB RAM, Linux 6.17 | cross-hardware runs, per-state seeds, i.i.d. reference |
+| H100 SXM (Hopper, 132 SMs, 80 GB) | 550.127 | 2× Xeon Platinum 8480+ (112 cores), 2 TB RAM, Linux 4.18 | cross-hardware runs, kernel trace |
+
+All machines ran Python 3.10.18 with PyTorch 2.7.0+cu128, cuDNN 9.7.1.26, cuBLAS 12.8.3.14, FlashAttention 2.7.3, Transformer Engine 2.2, NATTEN 0.21.0, Triton 3.3.0, xFormers 0.0.30 and NumPy 2.2.6, all pinned by the upstream lockfile; CUDA comes from the pip wheels, so no system toolkit is needed. The checkpoints were `nvidia/Cosmos-Policy-ALOHA-Predict2-2B` at revision `68e3f92`, `nvidia/Cosmos-Policy-ALOHA-Planning-Model-Predict2-2B` at `160f84b` and the tokenizer of `nvidia/Cosmos-Predict2-2B-Video2World` at `f50c09f`. `outputs/x0/<run>/environment.json` keeps the full record of each machine: packages, cuDNN and TF32 flags, checkpoint hashes and bf16 kernel checks against an fp64 CPU reference.
+
+Future-stage condition sharing is a switch: `experiments/ar10_aloha_scale.py --share-future on|off|auto`. The archived runs keep it on. On the H100 it lowers C by 0.040, so `auto` turns it off there; this adds about 0.16 s per decision.
+
 ## Source map
 
 | Component | Entry points |
@@ -73,4 +88,4 @@ The initial 100-state AR10 pass alone took roughly 14, 5 and 2 GPU-hours respect
 | Timing and selection controls | [Factorial design](experiments/ar15_aloha_factorial.py), [equal budgets](experiments/ar16_aloha_baselines.py), [paired analysis](experiments/control_analysis.py) |
 | Offline verification | [CPU replay](experiments/replay.py), [tests](tests/), [experiment catalog in Chinese](experiments/README.md) |
 
-The GPU build checks out [Cosmos Policy](https://github.com/NVlabs/cosmos-policy/tree/18a2accadf4e7a3531e56754102af5a24d2316da) at the measured revision. [RoboCasa](https://github.com/moojink/robocasa-cosmos-policy/tree/edd9a328b3ec98050f42d194c1419307a79c4d87) is optional. Upstream code, checkpoints and datasets remain subject to their own licenses.
+The GPU build checks out [Cosmos Policy](https://github.com/NVlabs/cosmos-policy/tree/18a2accadf4e7a3531e56754102af5a24d2316da) at the measured revision. [RoboCasa](https://github.com/moojink/robocasa-cosmos-policy/tree/edd9a328b3ec98050f42d194c1419307a79c4d87) is optional. Our code is released under the [MIT License](LICENSE). Upstream code, checkpoints and datasets remain subject to their own licenses.
