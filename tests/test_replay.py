@@ -35,8 +35,11 @@ def test_budget_and_share_controls(results):
     assert e2["n_states"] == 100
     assert e2["paired"]["crn_2x1-independent_2x1"]["mean"] == pytest.approx(.205559425)
     assert e2["paired"]["crn_halving-crn_2x1"]["ci"][0] > 0
-    s = replay.read("rb1/l3090rb/summary.json")["e1_split_control"]["all"]
+    e1 = replay.read("rb1/l3090rb/summary.json")["e1_split_control"]
+    s = e1["all"]
     assert s["n_decisions"] == 400 and s["changed_share_vs_split"] == .2675
+    # outside the reference row, the 1+7 split reproduces the 8-row batch bitwise in every decision
+    assert e1["rowwise_split_vs_noshare"] == {"n_decisions": 400, "rows_1_7_bitwise_equal": 400, "row0_differs": 398}
 
 
 def test_reject_duplicate_state(tmp_path, monkeypatch):
