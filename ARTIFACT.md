@@ -29,19 +29,21 @@ Paths in the records column are relative to `outputs/`. Scripts are under `exper
 | Fig. 2, Section 3.1 (throughput vs. batch size, FLOPs) | `ar14/{main,r5090,rh100}/perf.json` | `ar14_aloha_perf_flip.py` | `paper_figs.py` |
 | Section 3.1 H100 kernel trace | `x4/rh100b/cupti.json` | `x4_aloha_profile.py --tool cupti` | `paper_numbers.py` |
 | Table 1, Section 3.2 (noise structure) | `ar5/{pool,heldout,scale}/allocation*.json`, `ar12/main/summary.json` | `ar5_aloha_pool.py`, `ar10_aloha_scale.py`, `ar12_robocasa_crn.py` | `ar5_allocation.py` |
-| Section 4.2 (two-stage rule), Fig. 3 (selection model) | `ar5/*/two_stage.json`, `ar5/*/noise_model.json` | (member pools above) | `ar5_noise_model.py` |
-| Fig. 4, Table 2 (cost–quality of replayed configurations) | `ar5/{pool,heldout,scale}/allocation*.json` | `ar5_aloha_pool.py`, `ar10_aloha_scale.py` | `ar5_allocation.py` |
-| Section 5.2 and independent i.i.d. reference check | `rx4/r5090/summary.json` | `ar5_aloha_pool.py --sets iid0,iid1,iid2` | `rx4_aloha_reference_validity.py` |
-| Fig. 5 (latency breakdown, 10 states) | `rx3/main_x3/summary.json`, `ar0/main_x3_unmod/summary.json` | `rx3_aloha_fig5_timing.py`, `ar0_aloha_planning.py` | `paper_figs.py` |
+| Section 4.2 (two-stage rule), Fig. 6 in Appendix C (selection model) | `ar5/*/two_stage.json`, `ar5/*/noise_model.json` | (member pools above) | `ar5_noise_model.py` |
+| Fig. 3, Table 2 (cost–quality of replayed configurations) | `ar5/{pool,heldout,scale}/allocation*.json` | `ar5_aloha_pool.py`, `ar10_aloha_scale.py` | `ar5_allocation.py` |
+| Section 5.2 and Appendix F (i.i.d. reference) | `rx4/r5090/summary.json` | `ar5_aloha_pool.py --sets iid0,iid1,iid2` | `rx4_aloha_reference_validity.py` |
+| Fig. 4 (latency breakdown, 10 states) | `rx3/main_x3/summary.json`, `ar0/main_x3_unmod/summary.json` | `rx3_aloha_fig5_timing.py`, `ar0_aloha_planning.py` | `paper_figs.py` |
 | Table 3 (2×2 factorial, three GPUs) | `ar15/{main,r5090,rh100}/summary.json` | `ar15_aloha_factorial.py` | `paper_numbers.py` |
 | Section 5.3 end-to-end quality, argmax agreement, regret | `ar5/{scale,r5090_scale,rh100b_scale}/pipeline.jsonl`, `ar10_summary.json`, `ar13/*/summary.json` | `ar10_aloha_scale.py`, `ar13_aloha_share_ablation.py` | `ar10_analysis.py`, `rx1_aloha_aggregate.py` |
 | Section 5.3 per-state seeds | `rx1/r5090/summary.json` | `ar10_aloha_scale.py --per-state-seeds` | `rx1_aloha_aggregate.py` |
-| Table 4 (matched-budget and MARS baselines) | `ar16/main/summary.json` | `ar16_aloha_baselines.py` | `ar16_aloha_baselines.py --summarize` |
-| Section 5.4 (condition sharing) | `ar13/{main,r5090,rh100b}/summary.json`, `ar8/main/summary.json`, `ar5/{scale,r5090_scale,rh100b_scale}/pipeline.jsonl` (reference-row check) | `ar13_aloha_share_ablation.py`, `ar8_aloha_action_stage.py` | `paper_numbers.py` |
-| Table 5, Fig. 6 (determinism) | `ar14/*/summary.json`, `ar11/*/summary.json`, `ar7/*/summary.json` | `ar14_aloha_perf_flip.py`, `ar11_aloha_cudnn_repro.py`, `ar7_aloha_batchinv.py` | `paper_figs.py`, `paper_numbers.py` |
+| Table 4, Section 5.3 (matched budget on all 100 states, top-two gap, score shift) | `rb1/l3090rb/summary.json` from `ar16/l3090rb/`, `ar5/l3090rb_scale/` | `./run.sh controls` | `control_analysis.py`, `replay.py`, `paper_numbers.py` |
+| Table 6 in Appendix D (ten-state baselines, MARS) | `ar16/{main,r5090,rh100b}/summary.json` | `ar16_aloha_baselines.py` | `ar16_aloha_baselines.py --summarize` |
+| Section 5.4 (condition sharing, split control, H100 switch) | `ar13/{main,r5090,rh100b}/summary.json`, `ar8/main/summary.json`, `ar5/{scale,r5090_scale,rh100b_scale}/pipeline.jsonl` (reference-row check), `rb1/l3090rb/summary.json` from `ar13/l3090rb_split/`, `ar15/rh100/summary.json` | `ar13_aloha_share_ablation.py [--split-control]`, `ar8_aloha_action_stage.py` | `control_analysis.py`, `paper_numbers.py` |
+| Table 5, Fig. 7 in Appendix E (determinism) | `ar14/*/summary.json`, `ar11/*/summary.json`, `ar7/*/summary.json` | `ar14_aloha_perf_flip.py`, `ar11_aloha_cudnn_repro.py`, `ar7_aloha_batchinv.py` | `paper_figs.py`, `paper_numbers.py` |
 | Table 5 last two rows, Section 5.5 and determinism appendix (second RTX 3090; SM count under MPS; batch-variant GEMMs; per-sample small GEMMs) | `x5/local3090/summary.json`, `rx5/local3090_vs_scale.json`, `ar5/local3090/pipeline.jsonl`, `x6/local3090/summary*.json`, `x7/local3090/summary.json` | `x5_aloha_smcount.py`, `run_x5_mps.sh`, `ar10_aloha_scale.py --run local3090`, `x6_aloha_batch_kernels.py [--rowwise]`, `x7_aloha_rowwise_flip.py --limit 0` | `x5_aloha_smcount.py --compare`, `rx5_crossmachine.py`, `paper_numbers.py` |
-| Section 5.6 RoboCasa | `ar12/main/summary.json` | `ar12_robocasa_crn.py` | — |
-| Fig. 7 (scaling with N) | `x2/{r5090,rh100}/summary.json` | `x2_aloha_scaling.py --part scaling` | `paper_figs.py` |
+| Section 5.6 RoboCasa | `ar12/main/summary.json`; the split-half record is not included | `ar12_robocasa_crn.py` | `splithalf_oracle.py` |
+| Appendix A, Fig. 5 (scaling with N) | `x2/{r5090,rh100}/summary.json` | `x2_aloha_scaling.py --part scaling` | `paper_figs.py` |
+| Section 8 (CUDA Graphs estimate) | `ar15/rh100/summary.json`, `x4/rh100b/cupti.json` | — | `paper_numbers.py` |
 
 
 ## Additional environments
