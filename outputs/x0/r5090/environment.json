@@ -1,0 +1,147 @@
+{
+ "time": "2026-11-25 17:18:55 +0800",
+ "python": "3.10.18",
+ "torch": "2.7.0+cu128",
+ "torch_cuda": "12.8",
+ "cudnn": 90701,
+ "device": "NVIDIA GeForce RTX 5090",
+ "capability": "12.0",
+ "upstream_commit": "18a2accadf4e7a3531e56754102af5a24d2316da",
+ "upstream_commit_expected": "18a2accadf4e7a3531e56754102af5a24d2316da",
+ "gpu_snapshot": "NVIDIA GeForce RTX 5090, 580.178.04, 600 MiB, 32607 MiB, 0 %, 28, 7.85 W, 575.00 W, 195 MHz, 3105 MHz, 405 MHz",
+ "venv": "third_party/cosmos-policy/.venv-aloha",
+ "argv": [
+  "experiments/x0_env_record.py",
+  "--run",
+  "r5090"
+ ],
+ "os": "Linux-6.17.0-29-generic-x86_64-with-glibc2.39",
+ "kernel": "6.17.0-29-generic",
+ "cpu": "CPU(s):                                  20\nModel name:                              Intel(R) Core(TM) Ultra 7 265K\nThread(s) per core:                      1\nSocket(s):                               1\nCPU(s) scaling MHz:                      53%",
+ "ram": "total        used        free      shared  buff/cache   available\nMem:              62           9          21           0          31          52",
+ "gpu": {
+  "name": "NVIDIA GeForce RTX 5090",
+  "total_memory_GiB": 31.32354736328125,
+  "multi_processor_count": 170,
+  "capability": "12.0",
+  "nvidia_smi": "name, driver_version, vbios_version, pcie.link.gen.max, pcie.link.width.max, power.limit [W], power.max_limit [W], clocks.max.sm [MHz], clocks.max.memory [MHz], persistence_mode, display_active\nNVIDIA GeForce RTX 5090, 580.178.04, 98.02.2E.40.A3, 5, 16, 575.00 W, 600.00 W, 3105 MHz, 14001 MHz, Disabled, Disabled"
+ },
+ "torch_arch_list": [
+  "sm_75",
+  "sm_80",
+  "sm_86",
+  "sm_90",
+  "sm_100",
+  "sm_120",
+  "compute_120"
+ ],
+ "torch_backends": {
+  "matmul_allow_tf32": false,
+  "cudnn_allow_tf32": true,
+  "cudnn_benchmark_default": false,
+  "cudnn_deterministic_default": false,
+  "float32_matmul_precision": "highest",
+  "flash_sdp": true,
+  "mem_efficient_sdp": true,
+  "cudnn_sdp": true
+ },
+ "packages": {
+  "torch": "2.7.0+cu128",
+  "torchvision": "0.22.0+cu128",
+  "flash-attn": "2.7.3+cu128.torch27",
+  "flash_attn": "2.7.3+cu128.torch27",
+  "transformer-engine": "2.2+cu128.torch27",
+  "transformer_engine": "2.2+cu128.torch27",
+  "natten": "0.21.0+cu128.torch27",
+  "triton": "3.3.0",
+  "xformers": "0.0.30",
+  "numpy": "2.2.6",
+  "huggingface-hub": "0.36.0",
+  "mujoco": "2.3.7",
+  "dm-control": "1.0.14",
+  "nvidia-cudnn-cu12": "9.7.1.26",
+  "nvidia-cublas-cu12": "12.8.3.14",
+  "nvidia-cuda-runtime-cu12": "12.8.57",
+  "nvidia-cuda-nvrtc-cu12": "12.8.61",
+  "nvidia-nccl-cu12": "2.26.2"
+ },
+ "nvcc_on_path": "none",
+ "CUDA_HOME": "third_party/cosmos-policy/.venv-aloha/lib/python3.10/site-packages/nvidia",
+ "repo_commit": "6fc06a7dbcd81ed3c1b5249f20740201da9a99f1",
+ "repo_dirty": "",
+ "submodules": "18a2accadf4e7a3531e56754102af5a24d2316da third_party/cosmos-policy (heads/main)\n edd9a328b3ec98050f42d194c1419307a79c4d87 third_party/robocasa-cosmos-policy (heads/main)",
+ "upstream_dirty": "",
+ "env_vars": {
+  "HF_HUB_OFFLINE": "1",
+  "CUDA_VISIBLE_DEVICES": null,
+  "NVIDIA_TF32_OVERRIDE": null,
+  "CUBLAS_WORKSPACE_CONFIG": null,
+  "PYTORCH_CUDA_ALLOC_CONF": null
+ },
+ "kernel_check": {
+  "bf16_matmul": {
+   "ok": true,
+   "max_rel_err": 0.005389756988734007
+  },
+  "sdpa": {
+   "ok": true,
+   "backends": {
+    "FLASH_ATTENTION": {
+     "ok": true,
+     "max_abs_err": 0.0018513613291728515,
+     "rel_rms_err": 0.002192557165846798
+    },
+    "EFFICIENT_ATTENTION": {
+     "ok": true,
+     "max_abs_err": 0.0018513613291728515,
+     "rel_rms_err": 0.002203813829508724
+    },
+    "CUDNN_ATTENTION": {
+     "ok": true,
+     "max_abs_err": 0.0018513613291728515,
+     "rel_rms_err": 0.0021925020133039827
+    }
+   }
+  },
+  "flash_attn_func": {
+   "ok": true,
+   "max_abs_err": 0.0019131685467257409,
+   "rel_rms_err": 0.002188006590252585
+  },
+  "transformer_engine_linear": {
+   "ok": true,
+   "max_abs_err": 0.007803440093994141
+  }
+ },
+ "checkpoints": {
+  "nvidia/Cosmos-Predict2-2B-Video2World": {
+   "revision": "f50c09f5d8ab133a90cac3f4886a6471e9ba3f18",
+   "files": {
+    "tokenizer/tokenizer.pth": {
+     "bytes": 507609880,
+     "sha256": "38071ab59bd94681c686fa51d75a1968f64e470262043be31f7a094e442fd981"
+    }
+   }
+  },
+  "nvidia/Cosmos-Policy-ALOHA-Predict2-2B": {
+   "revision": "68e3f927e98e464a954cc157fd0b37e65e185b45",
+   "files": {
+    "Cosmos-Policy-ALOHA-Predict2-2B.pt": {
+     "bytes": 3913017345,
+     "sha256": "ffd6c761f11a1deb60c87ff185fc93684c24521126d6f635a091cd567a7c79a1"
+    }
+   }
+  },
+  "nvidia/Cosmos-Policy-ALOHA-Planning-Model-Predict2-2B": {
+   "revision": "160f84b260b9a2f2f8807c8d5c6842fa4ca98c65",
+   "files": {
+    "Cosmos-Policy-ALOHA-Planning-Model-Predict2-2B.pt": {
+     "bytes": 3913017345,
+     "sha256": "01431f69c718861eb7388cb71a47221e1e00cea188294285bca82188dff4e94b"
+    }
+   }
+  },
+  "nvidia/Cosmos-Policy-LIBERO-Predict2-2B": null,
+  "nvidia/Cosmos-Policy-RoboCasa-Predict2-2B": null
+ }
+}
