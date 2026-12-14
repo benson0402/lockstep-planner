@@ -166,6 +166,7 @@ for t in 1 2 3 4 5; do for m in official fixed; do $AL experiments/ar11_aloha_cu
 $AL experiments/ar11_aloha_cudnn_repro.py --compare                # cudnn 受控實驗，約 20 分鐘
 # 分開兩個 cuDNN 開關（只關 benchmark、deterministic 維持 False）：同樣的迴圈把 official/fixed 換成 nobench，再 --compare
 $AL experiments/ar10_aloha_scale.py --run scale --n-obs 140 --start 40   # 100 個狀態，約 14 小時，可續跑
+# future 階段的條件共用可依 GPU 開關：--share-future on|off|auto（auto 在 H100 上關掉）。封存的紀錄都是 on，其他設定請用新的 --run 名稱
 $PY experiments/ar10_analysis.py --run scale                       # 另存 official_majority.json（官方 majority_mean 重播）
 $PY experiments/ar5_allocation.py --run scale --runs scale          # 確認集 100 個狀態 → allocation_scale.json
 $PY experiments/ar5_noise_model.py --run scale --alloc allocation_scale.json   # 確認集上的高斯模型
