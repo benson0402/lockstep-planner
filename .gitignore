@@ -12,4 +12,6 @@ third_party/libero_config/
 *.safetensors
 .env
 .mps/
-paper/figures/
+paper/figures/*.png
+paper/ppopp/authors.local.tex
+paper/ppopp/main.pdf

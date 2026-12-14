@@ -1,0 +1,9 @@
+Title: Lockstep: Coupled, Deterministic Planning with Diffusion World Models
+
+Keywords: test-time search, world models, diffusion transformers, common random numbers, GPU inference, determinism, batch invariance
+
+TL;DR: Lockstep uses shared random numbers to rank candidate actions in 128 diffusion passes, capturing more model-score headroom in replay and running 5.1–5.8× faster than the batched official planner on three GPUs.
+
+Abstract (200 words, 1326 characters):
+
+Cosmos Policy's planner spends 488 diffusion-transformer passes per decision. It generates eight candidate actions and scores each by sampling three futures and five values per future. Shifting random seeds across candidates makes their rankings sensitive to sampling noise. Across 140 recorded ALOHA states, sharing random numbers across candidates reduced the pooled candidate-relative noise variance of a single stochastic member by 92%. Lockstep uses this coupling to score candidates in 128 passes on one GPU. It also reuses observation-token representations across candidates, an approximation that saves 39% of action-stage FLOPs. In offline replay on the same candidates, the 128-pass allocation captured 0.94 of the attainable model-score gain over random choice, compared with 0.66 for the official planner. End to end on 100 confirmation states, Lockstep captured 0.89–0.92 of the headroom within its own candidate sets across an RTX 3090, an RTX 5090, and an H100. It ran 5.1–5.8× faster than the batched official planner (4.2–4.6× with action batching and sharing also enabled in the baseline). With fixed batch shapes and pinned kernels, a fresh process reproduced all 100 decisions bitwise on each GPU. Quality here is the planner's own model score; on RoboCasa, more stable rankings did not raise task success.
