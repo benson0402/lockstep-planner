@@ -1,0 +1,5 @@
+% Copy to authors.local.tex in this folder (git-ignored) and replace the values. Never commit the filled copy.
+\def\idLin{R00000000}\def\emailLin{lin@example.edu}
+\def\idHuang{R00000000}\def\emailHuang{huang@example.edu}
+\def\idWang{R00000000}\def\emailWang{wang@example.edu}
+\def\idTseng{R00000000}\def\emailTseng{tseng@example.edu}

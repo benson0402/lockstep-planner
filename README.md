@@ -87,5 +87,6 @@ Future-stage condition sharing is a switch: `experiments/ar10_aloha_scale.py --s
 | Shared observation tokens and reproducibility | [Condition sharing](experiments/e7_cond_share.py), [fresh-process test](experiments/ar13_aloha_share_ablation.py), [batch dependence](experiments/x6_aloha_batch_kernels.py) |
 | Timing and selection controls | [Factorial design](experiments/ar15_aloha_factorial.py), [equal budgets](experiments/ar16_aloha_baselines.py), [paired analysis](experiments/control_analysis.py) |
 | Offline verification | [CPU replay](experiments/replay.py), [tests](tests/), [experiment catalog in Chinese](experiments/README.md) |
+| Paper | [LaTeX source](paper/ppopp/main.tex), [build notes](paper/README.md) |
 
 The GPU build checks out [Cosmos Policy](https://github.com/NVlabs/cosmos-policy/tree/18a2accadf4e7a3531e56754102af5a24d2316da) at the measured revision. [RoboCasa](https://github.com/moojink/robocasa-cosmos-policy/tree/edd9a328b3ec98050f42d194c1419307a79c4d87) is optional. Our code is released under the [MIT License](LICENSE). Upstream code, checkpoints and datasets remain subject to their own licenses.

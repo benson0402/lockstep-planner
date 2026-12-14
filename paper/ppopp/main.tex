@@ -1,0 +1,1004 @@
+\newif\ifsubmission
+\submissionfalse
+\ifsubmission
+  \PassOptionsToClass{review,anonymous}{acmart} % The course requires review line numbers.
+\fi
+\documentclass[sigplan,10pt]{acmart}
+\InputIfFileExists{../localfonts.tex}{}{}
+
+\setcopyright{none}
+\settopmatter{printfolios=true,printccs=false,printacmref=false,authorsperrow=4}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\acmConference[NTU-PP-MiniConf 2026]{NTU-PP-MiniConf 2026, Parallel Programming 2026, National Taiwan
+  University}{December 18, 2026}{Taipei, Taiwan}
+\acmYear{2026}
+
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc,decorations.pathreplacing,arrows.meta}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{xspace}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\input{../numbers.tex}
+\setlength{\emergencystretch}{1.5em} % 避免窄欄 overfull；不改變版面參數
+\newcommand{\sys}{Lockstep\xspace}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\fwd}{\,fwd}
+\newcommand{\pct}{\%}
+
+\begin{document}
+
+\title{Lockstep: Coupled, Deterministic Planning with Diffusion World Models}
+
+\input{authors.tex}
+\renewcommand{\shortauthors}{Lin et al.}
+
+\begin{abstract}
+Cosmos Policy's planner spends 488 diffusion-transformer passes per decision. It generates eight candidate
+actions and scores each by sampling three futures and five values per future. Shifting random seeds across
+candidates makes their rankings sensitive to sampling noise. Across 140 recorded ALOHA states, sharing random
+numbers across candidates reduced the pooled candidate-relative noise variance of a single stochastic member
+by \AllCommonModePct{}. Lockstep uses this coupling to score candidates in 128 passes on one GPU. It also reuses
+observation-token representations across candidates, an approximation that saves \ActFlopCut{} of action-stage FLOPs.
+In offline replay on the same candidates, the 128-pass allocation captured \AllCrnCap{} of the attainable model-score
+gain over random choice, compared with \AllOffCap{} for the official planner. End to end on 100 confirmation states,
+Lockstep captured \EteLock--\HpEteLock{} of the headroom within its own candidate sets across an RTX~3090, an RTX~5090,
+and an H100. It ran \SpeedAllLo--\SpeedAllHi$\times$ faster than the batched official planner
+(\FactVsSharedLo--\FactVsSharedHi$\times$ with action batching and sharing also enabled in the baseline).
+With fixed batch shapes and pinned kernels, a fresh process reproduced all 100 decisions bitwise on each GPU.
+Quality here is the planner's own model score; on RoboCasa, more stable rankings did not raise task success.
+\end{abstract}
+
+\keywords{test-time search, world models, diffusion transformers, common random numbers, GPU inference,
+determinism, batch invariance}
+
+\maketitle
+
+% =====================================================================================================
+\section{Introduction}
+
+Generalist robot policies increasingly spend compute at test time: they generate several candidate actions,
+evaluate them, and execute the best~\cite{cosmos02_260717454,cosmos03_261103585,cosmos04_261041970}.
+World action models suit such search: a single network proposes actions, imagines their consequences, and scores
+the imagined outcomes. Cosmos Policy~\cite{cosmos01_260116163} fine-tunes a video diffusion transformer (DiT) into such a
+model. Its \emph{autoregressive} (AR) \emph{planner} samples $N=8$ action chunks and, for each, 3 futures and 5 values per
+future; it executes the candidate with the highest score, which improves two hard real-robot ALOHA tasks by
+12.5 task-completion points on average~\cite{cosmos01_260116163}. With the released code, each decision costs 488 forward passes of a 2B-parameter DiT. The
+reference deployment spreads the candidates over 8 H100 GPUs and reports 4.9\,s per decision. The robot executes
+one 2.0\,s action chunk and then waits for the next decision, so planning time is idle robot time. We study the
+single-GPU setting, where the unmodified implementation takes 90.8\,s per decision on an RTX~3090, \BwTUnmod\,s on an
+RTX~5090, and \HpTUnmod\,s on an H100 (means over 20 states). Our baseline, the \emph{batched official} planner, keeps the official
+schedule and serial action stage but batches each future and value step across candidates.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >={Stealth[length=4pt]},
+  stage/.style={draw=black!60, rounded corners=2pt, minimum height=1.25cm, inner xsep=2.5pt, align=center, fill=white},
+  cell/.style={minimum size=0.2cm, inner sep=0pt, draw=white, line width=0.4pt},
+  brc/.style={decorate, decoration={brace, amplitude=3pt}, black!60}]
+\definecolor{ca}{HTML}{2a78d6}\definecolor{cb}{HTML}{eb6834}\definecolor{cc}{HTML}{1baf7a}
+\definecolor{cd}{HTML}{8a6fd1}\definecolor{ce}{HTML}{d9a521}
+% ---------- (a) pipeline
+\node[anchor=west, font=\footnotesize\bfseries, inner xsep=0pt] at (0,2.55) {(a) One planning decision};
+\node[stage, fill=black!5, anchor=west] (obs) at (0,1.0) {Obser-\\vation};
+\node[stage, anchor=west] (act) at ([xshift=0.38cm]obs.east) {Action\\policy DiT\\[1pt] 10 fwd};
+\node[stage, anchor=west] (fut) at ([xshift=0.38cm]act.east) {Future\\planning DiT\\[1pt] $9\to4$ fwd};
+\node[stage, anchor=west] (val) at ([xshift=0.38cm]fut.east) {Value\\planning DiT\\[1pt] $42\to2$ fwd};
+\node[anchor=west, inner xsep=1.5pt] (sel) at ([xshift=0.38cm]val.east) {argmax};
+\draw[->] (obs) -- (act); \draw[->] (act) -- (fut); \draw[->] (fut) -- (val); \draw[->] (val) -- (sel);
+\draw[brc] ([yshift=0.1cm]act.north west) -- ([yshift=0.1cm]fut.north east)
+  node[midway, above=3pt] {shared observation tokens};
+\draw[brc] ([yshift=-0.1cm]val.south east) -- ([yshift=-0.1cm]fut.south west)
+  node[midway, below=3pt] {shared random numbers (CRN)};
+\node[anchor=west, inner xsep=0pt] at (0,-0.62) {fwd per candidate, official $\to$ \sys; per decision $488\to128$};
+% ---------- (b) official grid
+\begin{scope}[shift={(0,-3.75)}]
+\node[anchor=west, font=\footnotesize\bfseries, inner xsep=0pt] at (0,2.55) {(b) Official};
+\pgfmathsetseed{7}
+\foreach \q in {0,...,7} {
+  \foreach \m in {0,...,14} {
+    \pgfmathrandominteger{\r}{1}{5}
+    \ifcase\r\or\def\cc{ca}\or\def\cc{cb}\or\def\cc{cc}\or\def\cc{cd}\or\def\cc{ce}\fi
+    \node[cell, fill=\cc!70] at (0.1+\m*0.2, 2.05-\q*0.2) {};
+  }
+}
+\node[anchor=north west, align=left, inner xsep=0pt] at (0,0.42) {8 candidates $\times$ 15 members;\\seeds shift per candidate};
+\end{scope}
+% ---------- (c) lockstep grid
+\begin{scope}[shift={(4.3,-3.75)}]
+\node[anchor=west, font=\footnotesize\bfseries, inner xsep=0pt] at (0,2.55) {(c) \sys};
+\foreach \q in {0,...,7} {
+  \node[cell, fill=ca!70] at (0.1, 2.05-\q*0.2) {};
+  \node[cell, fill=cb!70] at (0.3, 2.05-\q*0.2) {};
+}
+\draw[brc] (0.48,2.15) -- (0.48,0.55) node[midway, right=4pt, align=left] {each column is\\one batch of 8 rows:\\fixed shape,\\pinned kernels};
+\node[anchor=north west, align=left, inner xsep=0pt] at (0,0.42) {2 members; each column\\shares its noise};
+\end{scope}
+\end{tikzpicture}
+\caption{(a) A planning decision runs three DiT stages per candidate; \sys cuts the forward passes per candidate from
+61 to 16 and shares the observation tokens across candidates in the action and future stages. (b) The official
+planner shifts seeds per candidate, so no member column shares its noise. (c) \sys gives all candidates the same noise per
+member (same color), so common-mode noise cancels in the comparison, and runs each member as one batch of a fixed
+shape.}
+\Description{Top: a pipeline from observation through action, future, and value stages to an argmax, annotated
+with forward passes per candidate. Bottom left: an 8 by 15 grid of cells with random colors. Bottom right: an 8 by 2
+grid in which each column has a single color and is one batch of 8 rows.}
+\label{fig:overview}
+\end{figure}
+
+Viewed by its inference cost, the planner is a two-dimensional grid of forward passes, candidates
+$\times$ stochastic imaginations (\emph{members}), and the natural way to accelerate it is to execute the grid faster:
+batch its rows on a GPU or spread its candidates across GPUs. We find that this view misses where the work goes.
+First, batching helps unevenly: 16 rows gain \BatchGain$\times$ per pass on an RTX~3090 but \HpBatchGain$\times$ on
+an H100 (\cref{fig:compute}), so the number of passes matters on every GPU. Second, the grid
+estimates something tiny. On ALOHA demonstration states the best candidate's expected value exceeds the average by a
+median of 0.06\% of the value range. Sharing seeds across candidates removes \AllCommonModePct{} of a single
+member's pooled candidate-relative noise variance compared with the official shifted seeds. Reseeding
+changes its choice roughly three times out of four.
+
+These observations suggest \emph{coupling} the grid rather than scaling it. \sys executes the candidates of a
+decision in lockstep: they consume the same random numbers (common random numbers, CRN~\cite{glasserman1992crn,
+nelson1995crn}), share the computation of their identical observation tokens, and run in batches of one canonical
+shape on pinned kernels. Each coupling removes a different waste. Shared random numbers cancel the common-mode noise
+in the comparison, so a much smaller ensemble decides better. Reusing one row's conditioning states saves FLOPs but approximates the bidirectional attention computation. Fixed
+shapes and pinned kernels remove numerical variation, which becomes large enough to change decisions once sampling
+noise is coupled away. Under CRN a small fixed (\emph{static}) schedule captures most of the attainable gain; with
+so few passes left, the serial action stage becomes the bottleneck, which batching and condition sharing then
+relieve (\cref{sec:latency}).
+
+This paper makes four contributions.
+\begin{itemize}
+\item \textbf{Workload characterization} (\cref{sec:char}). We measure the compute and noise structure of DiT
+world-model planning: batching gains \BatchGain--\HpBatchGain$\times$ per pass across three GPU generations, and
+80--97\% of a member's candidate-relative noise is common-mode across four state sets and two robot benchmarks.
+\item \textbf{Design} (\cref{sec:design}). \sys couples candidates through CRN with a variance--cost allocation
+guided by a Gaussian selection model, cross-candidate condition sharing in the action and future stages, and
+deterministic execution with canonical batch shapes, as a thin runtime layer without custom kernels.
+\item \textbf{Evaluation at scale} (\cref{sec:eval}). On 140 ALOHA states (20 development, 20 held-out with pre-specified
+hypotheses, 100 confirmation), its estimator picks an independent evaluation's top candidate in
+\AgreeCrnLo--\AgreeCrnHi{} of the confirmation decisions, and end to end
+\sys runs faster and captures more of its own candidates' headroom on each GPU (\cref{sec:latency}). Its \FactVsSharedLo--\FactVsSharedHi$\times$
+speedup over a planner with the same batching and sharing is close to the $3.8\times$ cut in passes: most of the
+speedup comes from computing less.
+\item \textbf{Determinism} (\cref{sec:det}). We trace cross-process nondeterminism to cuDNN autotuning that the
+model loader silently re-enables, show that per-row outputs depend only on the batch size on two of our three GPUs and trace this to small split-K GEMMs,
+measure how often batch shape alone flips coupled decisions there, and make all 100 confirmation decisions bitwise
+reproducible across processes on all three.
+\end{itemize}
+
+% =====================================================================================================
+\section{Background}
+\label{sec:background}
+
+\paragraph{Planning with a diffusion world model.} Cosmos Policy encodes the current observation (proprioception and
+camera images), an action chunk, a future state, and a scalar value as latent frames of one video
+sequence~\cite{cosmos01_260116163}. On ALOHA the sequence has 11 latent frames: a blank frame, the current
+proprioception, three current images (frames 0--4), the action (frame 5), the future proprioception and three future
+images (frames 6--9), and the value (frame 10). Planning proceeds in three stages (\cref{fig:overview}a). The
+\emph{action stage} denoises frame 5 with the policy model in 10 steps, once per candidate. The \emph{future stage}
+conditions a separately fine-tuned planning model on frames 0--5 and denoises a future; the official ensemble draws
+3 futures per candidate with 1, 3, and 5 steps. The \emph{value stage} conditions the planning model on a future and
+denoises the value; it draws 5 values per future with 1--5 steps. These step counts are those of the released code (the paper states
+5 steps for every future and value). Each denoising step is one DiT forward pass,
+except that the official sampler evaluates a 2-step value with a single pass. A candidate therefore costs
+$10+9+42=61$ passes and a decision 488. All DiTs are 2B-parameter Cosmos-Predict2 backbones in bf16.
+
+\paragraph{Seeding.} For base seed $b$, the official planner seeds future $j$ of candidate $q$ with $b+q+j$ and its
+value $i$ with $b+q+i$. We call this \emph{shifted seeding}: different candidates can reuse a seed at shifted
+member indices, and the value seed at index $i$ is reused across that candidate's futures.
+
+\paragraph{Planning as selection.} Let $\mu_q$ be the expected raw score of candidate $q$ under the full denoising
+schedule. The official 15-member planner uses \texttt{majority\_mean}: it averages values above 0.05 if at least
+half of the members exceed that threshold and assigns zero otherwise. We reproduce this rule for the official
+baseline and use mean scores for the other allocations unless stated otherwise. Estimating
+$\arg\max_q\mu_q$ from sampled scores is a ranking-and-selection problem~\cite{kim2001kn,chen2000ocba}. We measure
+a planner by its \emph{captured headroom}
+\begin{equation}
+C=\frac{\mu_{\hat q}-\bar\mu}{\max_q\mu_q-\bar\mu},
+\label{eq:captured}
+\end{equation}
+where $\hat q$ is the chosen candidate and $\bar\mu$ the candidates' mean; $C$ is 0 in expectation for a random
+choice and 1 for the best candidate. \emph{Self-agreement} is the probability that two seed sets choose the same
+candidate. In offline replay the numerator estimates $\mu$ from member sets the decision did not use
+(\emph{cross-fitting}), the denominator from all sets; its noisy maximum makes absolute $C$ depend on the reference.
+
+Captured headroom is measured in the planner's own expected score, not in task success. The ALOHA tasks are
+real-robot tasks, so we evaluate them on recorded observations and measure task success only in the RoboCasa
+simulator~\cite{nasiriany2024robocasa} (\cref{sec:general}).
+
+% =====================================================================================================
+\section{Characterizing the Workload}
+\label{sec:char}
+
+We characterize the workload on NVIDIA GPUs of three generations, an RTX~3090 (Ampere, 82 SMs, 24\,GB), an
+RTX~5090 (Blackwell, 170 SMs, 32\,GB), and an H100 (Hopper, 132 SMs, 80\,GB), with the same PyTorch~2.7, CUDA~12.8,
+and kernel libraries. Unless noted, numbers are from the RTX~3090. Methodology details are in \cref{sec:method}.
+
+\subsection{Compute: batch-1 efficiency depends on the GPU}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig_compute.pdf}
+\caption{Achieved throughput of one planning-DiT forward pass (\FwdTflop\,TFLOP per row) versus batch size, as a
+percentage of the bf16 GEMM throughput measured on the same GPU (legend). Labels give the time per row in ms.
+Future-stage passes show the same trend.}
+\Description{Line plot of the percentage of measured GEMM throughput against batch size 1 to 16 for three GPUs. The
+RTX 3090 rises from 76 to 88 percent (158 to 136 ms per row), the RTX 5090 from 57 to 77 percent (64 to 47 ms per
+row), and the H100 from 21 to 51 percent (52 to 22 ms per row).}
+\label{fig:compute}
+\end{figure}
+
+\paragraph{Throughput at batch size 1.} One planning-DiT forward pass costs \FwdTflop\,TFLOP per row, counted with
+PyTorch's FLOP counter including attention. \Cref{fig:compute} plots its achieved throughput against the batch size,
+as a fraction of what a large bf16 GEMM reaches on the same GPU. On the RTX~3090 a single row already reaches
+\UtilOne{} (\MsOne\,ms, \TputOne\,TFLOP/s), and 16 rows reach \UtilSixteen; the action stage behaves the same
+(8 candidates, \ActFlopSerial\,TFLOP at \ActTputSerial\,TFLOP/s). Larger GPUs leave more of their throughput unused
+at batch size 1: a row reaches \BwUtilOne{} on the RTX~5090, which has \BwGemmRatio$\times$ the GEMM throughput of
+the RTX~3090, and only \HpUtilOne{} on the H100 (\HpGemmRatio$\times$), where it still takes \HpMsOne\,ms.
+
+\paragraph{Where the larger GPUs lose throughput.} A kernel trace of the H100 shows why. At batch size 1 it is busy
+for only \HpBusyOne{} of the pass, with a median gap of \HpGapOne\,\textmu s between kernels, while its GEMMs already run at
+\HpKGemmOne\,TFLOP/s inside the kernels. This points to the host's kernel launches as the bound: both planners run in
+PyTorch eager mode, and CUDA Graphs could hide part of this cost. At 8 rows the GPU is busy \HpBusyEight{} of the time
+and GEMMs reach \HpKGemmEight\,TFLOP/s, but they take only \HpGemmFracEight{} of the kernel time; memory-bound
+normalization and elementwise kernels take \HpNormFracEight, which caps the pass at about half of the GEMM throughput.
+For the RTX~5090 we have only the throughput measurements; part of its batch-1 loss is wave quantization
+(\cref{app:trace}).
+
+\paragraph{What batching recovers.} Batching therefore gains \BatchGain$\times$, \BwBatchGain$\times$, and
+\HpBatchGain$\times$ per row on the three GPUs, while the 128-pass schedule cuts passes $3.8\times$ on all of them
+(\cref{sec:design}). The two levers compose: \sys runs its remaining passes in batches of 8 rows, which reach
+\BwUtilEight{} on the RTX~5090 and \HpUtilEight{} on the H100. On the RTX~3090, a cost model of 1.64\,s per candidate
+for the serial action stage plus 0.136\,s per planning pass predicts the measured time of every replay configuration
+that we ran online on development states (10.0--68.0\,s) within 2\%.
+
+\subsection{Noise: the candidates share most of it}
+
+\begin{table}[t]
+\centering
+\small
+\setlength\tabcolsep{3pt}
+\caption{Noise structure of the planner's score. \emph{Common-mode} is the fraction of a single member's
+candidate-relative noise variance, pooled over states, that CRN removes. \emph{Noise ratio} is the relative noise variance of shifted
+seeding (RoboCasa: independent) divided by that of CRN for the same ensemble. \emph{Agreement} is the self-agreement of the 15-member ensemble under reseeding.}
+\label{tab:noise}
+\begin{tabular}{@{}lrcccc@{}}
+\toprule
+ & & Common- & Noise & \multicolumn{2}{c}{Agreement} \\
+\cmidrule(l){5-6}
+State set & $n$ & mode & ratio & Official & CRN \\
+\midrule
+\TabNoiseRows
+RoboCasa$^\dagger$ & \RcN & 0.97 & \RcNoiseRatio & \RcAgreeInd & \RcAgreeCrn \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\raggedright\footnotesize $^\dagger$Same-checkpoint AR value with 4 members of 1-step future and 1-step value; agreement
+of 4-member means.
+\end{table}
+
+Two members of the same ensemble differ because their initial diffusion noise differs. To separate the part of that
+noise that affects all candidates alike from the part that reorders them, we generate complete member sets for each
+state under shifted seeding and under CRN, where all candidates use the same seeds, and compare the variance of
+the \emph{candidate-relative} score (score minus the mean over candidates). \Cref{tab:noise} summarizes four state
+sets. On ALOHA, 80--95\% of a single member's candidate-relative noise is common-mode, and CRN reduces the relative
+noise of the official 15-member ensemble by $16$--$22\times$. The official planner agrees with itself on
+only 24--33\% of states, although its candidates do differ: on the median development state, the variance of their expected
+scores is 0.9 times the noise variance of the 15-member mean.
+
+Two details of the official ensemble make this worse. Its 15 members are not 15 independent samples: the three
+futures share value seeds, so, pooled over states, the 15-member mean is only $2.2\times$ less noisy than one 1-step member. And the
+most expensive members are the noisiest: values with 3--5 denoising steps have 2.3 times the noise variance of 1--2-step
+values and account for 36 of a candidate's 51 planning passes.
+
+\subsection{Consequences}
+
+The characterization has three consequences for the design. (1) Speed must come first from fewer passes, run in
+batches that gain \BatchGain--\HpBatchGain$\times$ depending on the GPU. (2) The passes should go to the
+\emph{comparison} between candidates, not to each candidate's mean: most of the noise cancels if the candidates share
+random numbers. (3) The remaining noise is then small enough for numerical effects to matter: changing only the batch
+size moves a CRN member's candidate-relative score by 0.6 times its sampling noise (held-out states) and the
+$2\times1$ scores as much as reseeding does (confirmation states, \cref{sec:det}).
+
+% =====================================================================================================
+\section{Design of \sys}
+\label{sec:design}
+
+\sys is a planning runtime that executes all candidates of a decision in lockstep (\cref{alg:lockstep}). It couples
+the candidates three times: through their random numbers (\cref{sec:crn,sec:alloc}), their observation tokens
+(\cref{sec:share}), and their batch shapes (\cref{sec:detdesign}).
+
+\begin{algorithm}[t]
+\caption{A \sys planning decision.}
+\label{alg:lockstep}
+\small
+\begin{algorithmic}[1]
+\Require observation $o$; $N$ candidates; seeds $b$, $c$; $J$ futures with steps $s^f_j$; shape $B$
+\State pin cuDNN algorithms (once, after model loading)
+\State $z \gets \textsc{Encode}(o)$ \Comment{once per decision}
+\State $A \gets \textsc{ActionStage}(z, \text{seeds } b..b{+}N{-}1)$ in batches of $B$ rows, sharing frames 0--4
+\For{$j = 0..J{-}1$}
+  \State $\epsilon^f_j \gets \textsc{Noise}(c+j)$ \Comment{same for all candidates (CRN)}
+  \State $F_j \gets \textsc{FutureStage}(z, A, \epsilon^f_j, s^f_j)$ in batches of $B$, sharing frames 0--4
+  \State $\epsilon^v_j \gets \textsc{Noise}(c+10+5j)$ \Comment{CRN}
+  \State $V_j \gets \textsc{ValueStage}(z, F_j, \epsilon^v_j, 1)$ in batches of $B$
+\EndFor
+\State \Return $\arg\max_q \frac{1}{J}\sum_j V_j[q]$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Coupled sampling}
+\label{sec:crn}
+
+In \sys, future $j$ of every candidate uses seed $c+j$ and its value uses seed $c+10+5j$, with $c=b+5000$. If each candidate's joint distribution of future and value draws is held fixed, coupling draws across
+candidates preserves each expected score. Relative to independent candidates, the variance of a score difference
+then falls by twice the covariance~\cite{glasserman1992crn}. Moving from the official schedule to \sys also
+changes dependencies within a candidate: the official schedule reuses value seeds across futures and aliases
+seeds across stages. \Cref{tab:matched} isolates cross-candidate coupling by using separate future and value
+streams in both treatments. Seeds are applied per row, so a row receives the same initial noise at every batch size; its
+output can still vary with the batch shape through floating-point arithmetic (\cref{sec:det}).
+
+\subsection{Allocating the ensemble}
+\label{sec:alloc}
+
+\paragraph{Values per future.} Under CRN, two values drawn from the same future share that future's noise, while
+values of different futures share almost none. Writing the relative variance of a $J\times I$ ensemble as
+$\sigma_f^2/J+\sigma_v^2/(JI)$ and its cost per candidate as $J(c_f+Ic_v)$, the variance--cost product is minimized
+by the two-stage sampling rule~\cite{cochran1977sampling}
+\begin{equation}
+I^*=\sqrt{\frac{\sigma_v^2\,c_f}{\sigma_f^2\,c_v}}.
+\label{eq:istar}
+\end{equation}
+Five high-noise states hold 79--100\% of each set's pooled CRN variance, so we estimate the components per state
+and weight each state by the inverse of its between-candidate variance, i.e., by how much its noise matters for
+selection. Under CRN the future level holds
+\FutShareMedLo--\FutShareMedHi{} of a typical state's member noise (\FutShareLo--\FutShareHi{} weighted), so for
+1-step members $I^*=\IstarCrnLo$--$\IstarCrnHi<1$ on all three ALOHA state sets: \sys draws \emph{one value per
+future} and spends the budget on futures. Under shifted seeding the value level dominates and
+$I^*=\IstarOffLo$--$\IstarOffHi$, so the official $3\times5$ design is roughly consistent with its own seeding; CRN
+reverses it.
+
+\paragraph{Number of futures.} Using the replay reference as $\mu$, we model a configuration's estimate on state $s$ as
+$\mu+\epsilon$ with $\epsilon\sim\mathcal N(0,\sigma_s^2 I)$, where $\sigma_s^2$ is the configuration's relative
+noise variance. Monte Carlo integration of \cref{eq:captured} then predicts the measured captured headroom of 459
+static configurations with correlation 0.989 (\cref{fig:model} in \cref{app:model}). For the CRN family the mean absolute error is 0.010
+and the bias $-0.001$; for shifted seeding the model is optimistic by 0.07.
+On the 100 confirmation states, which played no role in building the model, the correlation is \NmConfCorr{}
+and the CRN error \NmConfCrnMae{} (\NmConfN{} configurations). The candidate means and noise variances come from the same replay pools, including on confirmation states.
+The correlation measures how well the model explains the observed configurations. On development states we chose two futures (1 and 3 steps) with one 1-step value each: 6 planning passes
+per candidate instead of 51 (128 per decision with the action stage), within 0.03 of the 488-pass CRN ensemble on
+every state set.
+
+\paragraph{Static versus adaptive.} Fully sequential selection (racing) eliminates candidates as evidence accumulates~\cite{kim2001kn}.
+Sequential halving~\cite{karnin2013sh} keeps half of the candidates each round and can fix the batch shape for
+each round in advance. The static $2\times1$ schedule uses one shape and captures most of the headroom measured
+with 488 passes. We compare it with replayed pruning heuristics (\cref{sec:quality}) and with a matched-budget
+implementation of halving under CRN (\cref{tab:matched}).
+
+\subsection{Sharing condition tokens}
+\label{sec:share}
+
+\sys runs the action stage as one batch of 8 rows, one per candidate, each with its own seed. All rows carry the same
+observation in frames 0--4, and so do the rows of the future stage, whose frames 0--4 we verified to be bitwise
+identical across candidates. \sys computes these tokens once: a reference row computes the full sequence, and every
+other row computes only the tokens of frames 5 and later, attending in every layer to the reference row's keys and
+values for frames 0--4. In a causal model this would be exact prefix sharing~\cite{juravsky2024hydragen,
+zheng2024sglang}. A DiT attends bidirectionally, so the deeper-layer representations of frames 0--4 also depend on
+each row's own action tokens, and sharing them is an approximation; \cref{sec:shareeval} measures its effect on
+decisions.
+
+In the action stage, sharing removes \ActFlopCut{} of the FLOPs (\ActFlopSerial$\to$\ActFlopShare\,TFLOP); with
+batching, the stage's time falls \ActTimeCut{} (\ActTimeSerial$\to$\ActTimeShare\,s; batching alone: \ActTimeBatched\,s).
+In the batched future stage it cuts \FutFlopCut{} of the FLOPs but only \FutTimeCut{} of the time (RTX~5090: \BwFutTimeCut; H100:
+\HpFutTimeCut), because the reference row runs as a separate batch-1 computation, which doubles the number of
+kernels per call (H100 trace: \HpKernelsShare$\times$). The value stage conditions
+on each candidate's own future and shares nothing.
+
+\subsection{Deterministic execution}
+\label{sec:detdesign}
+
+On a given GPU model, number of SMs, and software stack, \sys makes a decision a deterministic function of the observation and the
+base seed.
+
+\paragraph{Pinned convolution algorithms.} The official model loader re-enables cuDNN autotuning (\texttt{cudnn.benchmark}) after the seeding
+routine has disabled it, so each process times and picks its own convolution algorithms for the VAE encoder. \sys
+disables autotuning and selects deterministic algorithms after loading.
+
+\paragraph{Canonical batch shapes.} Without condition sharing, per-row
+outputs on the RTX~3090 and RTX~5090 depend on the batch size but not on the batch's contents or the row's position;
+on the H100 they depend on neither (\cref{sec:det}); with sharing, every row also depends on the reference (first) row.
+\sys therefore issues every DiT call with $B=8$ rows ($N\ge8$) in candidate order. The static schedule pays nothing
+for this; one whose row count varies must pad (an 8-row pass takes \PadCost$\times$ as long as a 2-row one on the
+RTX~3090) or compute its small GEMMs per sample (\cref{sec:det}).
+
+\paragraph{Positional seeds.} Seeds are functions of candidate and member indices, never of generator state, so a decision
+can be replayed alone. The released code uses one base seed (195) for every decision, so consecutive decisions reuse
+the same noise; \sys can do the same or derive $b$ from the time step, and its gain holds with a fresh seed set per
+state (\cref{sec:latency}).
+
+\subsection{Executing a decision on one GPU}
+\label{sec:exec}
+
+\paragraph{Decomposition.} The official planner decomposes a decision by candidate: each candidate's 61 passes form one
+job, and the reference deployment runs the jobs on separate GPUs. \sys decomposes it by stage, member, and denoising
+step instead. One DiT \emph{call} (a batched forward) evaluates the same step of the same member for all candidates, one
+\emph{row} per candidate; a \emph{pass} is one row of one call. So 8 candidates take 16 calls of 8 rows (128 passes): 10
+action, 4 future, and 2 value steps.
+
+\paragraph{Synchronization.} Calls run one after another on one CUDA stream, in an order consistent with their data dependencies: the steps of a trajectory in sequence, and action
+before future before value. The rows of a call have the
+same length and step count and finish together, so no candidate waits for another. Shared random numbers add no
+synchronization, because each row draws its noise from its own positional seed.
+
+\paragraph{Communication.} Rows exchange
+data only through condition sharing: in every DiT block the reference row computes the keys and values of frames
+0--4, and the other rows then attend to them. This one-to-many dependency runs a batch-1 computation before the
+batched one, which is why sharing saves less time than FLOPs (\cref{sec:share}).
+
+\paragraph{Challenges.} A single row
+leaves a large GPU idle, so calls must be wide (\cref{sec:char}), but the batch shape then changes floating-point
+results, so it must be fixed (\cref{sec:detdesign}).
+
+\paragraph{Implementation.} \sys is a few hundred lines of Python on top of the official Cosmos Policy code: a
+sampler hook for per-row seeds, an attention hook for condition sharing, an encoder cache, and the planner. It needs
+no custom kernels.
+
+% =====================================================================================================
+\section{Evaluation}
+\label{sec:eval}
+
+\subsection{Methodology}
+\label{sec:method}
+
+\paragraph{States.} We sample states from the ALOHA training demonstrations in the public Cosmos Policy data,
+uniformly over the 5 tasks: 20 development states, 20 held-out states whose hypotheses and configurations we recorded in our project log
+before generating their data, and 100 confirmation states (20 per task) that were generated after the design was frozen.
+
+\paragraph{Offline replay.} For each state we generate complete member sets, each $8$ candidates $\times$ 15 members,
+under shifted seeding and CRN (12 sets per development state, 7 per held-out state, 6 per confirmation state).
+Any configuration, whether a subset of futures and values, fewer candidates, racing, sequential halving, or
+screening, can then be replayed on the sets of other seeds, with cross-fitted references (\cref{sec:background}).
+We replay 484--501 configurations per state set. We bootstrap states for 95\% intervals and pair differences within states.
+
+\paragraph{End to end.} On every confirmation state, one process runs the official pipeline, \sys with $N=8$ and
+$N=16$, and an evaluation that scores all 24 resulting candidates (8 official, 16 from \sys) with 15 fresh CRN members whose noise is
+independent of every decision. All online runs disable cuDNN autotuning after model loading.
+
+\paragraph{Timing.} Times are wall-clock seconds between CUDA synchronizations, measured after a warm-up decision
+with no other load on the GPU and default clocks. \Cref{fig:latency} averages \LatN{} confirmation states with
+\LatReps{} repetitions each (standard deviation across repetitions at most \LatMaxSd\,s). Unless noted, other end-to-end
+times are means over the 100 confirmation states; their standard deviations are \TOfficialSd\,s for the official pipeline and
+\TFinalEightSd\,s for \sys.
+
+\paragraph{Other GPUs.} We repeat the timing, factorial, scaling, end-to-end confirmation, and determinism
+experiments on an RTX~5090 and on one H100 of a shared cluster, the latter in a container with the same Python
+packages. Code, checkpoints, states, and seeds are the same, and the kernels come from the same library builds.
+Every speedup of \sys compares two configurations on the same GPU.
+
+\subsection{Decision quality versus cost}
+\label{sec:quality}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig_frontier.pdf}
+\caption{Cost--quality frontier of the replayed static ensemble configurations (447--459 per state set). Lines are upper envelopes; the x-axis is the
+validated cost model (serial action stage). The CRN envelope is higher over the tested budgets. The \sys allocation (2 futures $\times$ 1
+value, 128 passes) was chosen on development states.}
+\Description{Three panels of captured headroom versus modeled time. CRN configurations lie between 0.86 and 1.0, mostly above
+0.9; shifted-seed configurations between 0.22 and 0.88. The official planner sits at about 69 seconds and 0.61 to
+0.73; the Lockstep allocation at about 20 seconds and 0.93 to 0.99.}
+\label{fig:frontier}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\small
+\setlength\tabcolsep{2.6pt}
+\caption{Captured headroom of planner configurations (8 candidates unless noted). $J\times I$: $J$ futures with $I$
+values each; screen: one member, then the official ensemble on the top 2. Conf.: 100 confirmation states; all: 140
+states. The last row is the paired difference to the official planner.}
+\label{tab:alloc}
+\begin{tabular}{@{}lrcccc@{}}
+\toprule
+Configuration & fwd & Dev & Held-out & Conf. & All \\
+\midrule
+\TabAllocRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{fig:frontier,tab:alloc} compare the configurations. The \sys allocation, chosen on development states,
+captures \HeldCrnCapTwo{} of the headroom on the held-out states (official \HeldOffCapTwo; $\Delta=\HeldDeltaTwo$, CI
+\HeldDeltaTwoCI) and \ConfCrnCap{} on the 100 confirmation states (official \ConfOffCap; $\Delta=\ConfDelta$, CI
+\ConfDeltaCI). Over all 140 states the difference is \AllDelta{} (CI \AllDeltaCI). The gain holds on every task: on
+the confirmation states the official planner captures \TaskOffLo--\TaskOffHi{} of the headroom per task and \sys
+\TaskCrnLo--\TaskCrnHi.
+
+Holding the 128-pass $2\times1$ schedule and arithmetic-mean scoring fixed, CRN captures
+\ConfCrnCap{} and shifted seeds \ReplayShiftShort{} on confirmation states (paired difference \ReplayCoupling,
+CI \ReplayCouplingCI). At 488 passes with the same shifted seeds, switching from the official rule to the arithmetic mean
+slightly lowers captured headroom (\cref{tab:alloc}). Spending more passes adds little: CRN
+at 488 passes gains only 0.02. At 128 passes, three one-step futures ($3\times1$) match $2\times1$
+outside the development states (\ReplayThree{} on confirmation states; end to end on all 100, \BwThreeMinusTwo{} and
+\HpThreeMinusTwo{} on the RTX~5090 and H100); we keep the frozen $2\times1$ ($3\times1$ is \BwThreeSlower--\HpThreeSlower{} slower there). All
+pre-specified held-out hypotheses for CRN configurations hold.
+
+The reference that scores these configurations is built mostly from CRN sets. Under a reference built only from
+independently seeded sets (100 confirmation states, RTX~5090), CRN $2\times1$ still captures \RefIndCrnMinusOff{} (CI
+\RefIndCrnMinusOffCI) more of the headroom than the official planner (\cref{app:reference}).
+
+Under shifted seeding, racing, sequential halving, and screening reach only 0.63--0.74. Replayed CRN racing matches
+the static allocation at a similar cost but compares values drawn from the same future, so \cref{tab:matched}
+implements halving with a fresh future per draw.
+
+\subsection{End-to-end latency and quality}
+\label{sec:latency}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig_latency.pdf}
+\caption{Time per decision on the same \LatN{} confirmation states (RTX~3090; \LatReps{} repetitions, 2 for unmodified).
+Each ``+'' bar adds one change to the bar above; ($\times$): speedup over Batched official (official schedule, one
+encoder call, no future-image decoding, batched planning).}
+\Description{Horizontal stacked bars of action-stage and planning time for seven pipelines, from 90.6 seconds for
+the unmodified code to 12.9 seconds for Lockstep with N equal to 8.}
+\label{fig:latency}
+\end{figure}
+
+\Cref{fig:latency} attributes the speedup, with every bar measured on the same states. The unmodified code takes
+\LatUnmod\,s. Encoding the observation once and omitting unused future decoding saves 13.1\,s with bitwise-identical
+outputs (90.8 to 77.7\,s on 20 other states), and batching future and value evaluation reaches \LatBatched\,s.
+This batched official planner is the baseline for all speedups; its scores differ from the serial ones only through
+batch-shape effects (\cref{sec:det}). The CRN allocation cuts planning from \LatBatchedPlan\,s to \LatCrnPlan\,s
+(\LatSpeedCrn$\times$ end to end). The serial action stage then dominates: batching it gains only
+\LatActBatchGain$\times$ here (H100: \HpActBatchGain$\times$), as the characterization predicts, while condition
+sharing cuts it to \LatShareAct\,s. Sharing the future stage's conditions gives \LatFinal\,s, \LatSpeedFinal$\times$
+faster than the baseline and \LatSpeedFinalUnmod$\times$ faster than the unmodified code. Evaluating 16 candidates
+takes \LatSixteen\,s, still \LatSpeedSixteen$\times$ faster than the official planner with 8. Of the remaining
+\LatFinal\,s, the action stage takes \LatFinalAct\,s (\LatFinalActFrac).
+
+\begin{table}[t]
+\centering
+\small
+\setlength\tabcolsep{2.4pt}
+\caption{CRN and condition sharing separated on \FactN{} confirmation states, measured in one process per GPU:
+seconds per decision (s) and speedup over the first row on the same GPU ($\times$). Cond.: each candidate computes its
+own observation tokens (serial action stage), or all share one reference row's (one batch).}
+\label{tab:factorial}
+\setlength\tabcolsep{3.5pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{RTX~3090} & \multicolumn{2}{c}{RTX~5090} & \multicolumn{2}{c@{}}{H100} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Ensemble & Cond. & s & $\times$ & s & $\times$ & s & $\times$ \\
+\midrule
+\TabFactGpuRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Bottleneck shift.} \Cref{tab:factorial} shows that the smaller CRN ensemble moves the bottleneck to
+action generation, which then takes \FactActShare{} of the time on the RTX~3090; by Amdahl's law, further gains must
+come from that stage. Batching and sharing the action stage then give a
+\FactShareAfterCrn$\times$ relative speedup, compared with \FactShareOnly$\times$ on the official grid. The two changes
+together give \FactBoth$\times$. The peak allocation is \FactMemLock\,GiB for \sys and \FactMemOff\,GiB for the
+batched official baseline on every GPU.
+
+\paragraph{Algorithm versus hardware.} A newer system alone makes the official configuration \BwHwGainOff$\times$
+(RTX~5090) and \HpHwGainOff$\times$ (H100) faster than on the RTX~3090; within each GPU, \sys is a further
+\FactBothLo--\FactBothHi$\times$ faster (\cref{tab:factorial}), and \FactVsSharedLo--\FactVsSharedHi$\times$ faster than an
+official planner that also shares observation tokens. Every speedup in \cref{tab:factorial} agrees within
+2\% between the RTX~3090 and RTX~5090. On the H100 the mix shifts. CRN alone gains only \HpFactCrnOnly$\times$, because the action stage,
+run one candidate at a time at \HpActUtil{} of the GEMM throughput, then takes \HpFactActShare{} of the time. Batching that
+stage gains \HpActBatchGain$\times$ there, and batching plus sharing give \HpFactShareAfterCrn$\times$ after CRN.
+
+On the RTX~5090, end to end on all
+\BwNStates{} confirmation states, the official pipeline takes \BwTOfficial\,s and \sys{} \BwTFinalEight\,s
+(\BwSpeedEight$\times$; $N=16$: \BwTFinalSixteen\,s); on the H100, \HpTOfficial\,s and \HpTFinalEight\,s
+(\HpSpeedEight$\times$; $N=16$: \HpTFinalSixteen\,s), under half of the 4.9\,s reported for the reference
+deployment on eight H100s. The H100 column of \cref{tab:factorial} comes from an earlier session on the shared
+cluster (\sys \HpSessionLock{} faster, official \HpSessionOff{} slower).
+
+End to end, each planner generates its own candidates. We score every pipeline's chosen candidate with the independent
+evaluation and average each planner over two seed sets, because one seed set is itself a noisy draw: the official
+planner captures \PsOff{} with one and \PsOffOne{} with the other. Averaged, the official pipeline captures \EteOff{}
+\EteOffCI{} of its candidates' headroom and \sys with $N=8$ captures \EteLock{} \EteLockCI{} of its own (paired
+difference \EteDiff, CI \EteDiffCI). On the RTX~5090 the same experiment gives \BwEteOff{} and \BwEteLock{}
+(\BwEteDiff, CI \BwEteDiffCI), and on the H100 \HpEteOff{} and \HpEteLock{} (\HpEteDiff, CI \HpEteDiffCI).
+Doubling the candidates picks a candidate that the evaluation scores higher on \SixteenBetter{} states
+and lower on \SixteenWorse{} (sign test $p=\SixteenSignP$), at twice the decision time.
+
+Restricting the comparison to the official candidates, CRN $2\times1$ selects the evaluation's top candidate
+in \AgreeCrnLo--\AgreeCrnHi{} of decisions across the three GPUs. On the RTX~5090 and H100, respectively, the
+official planner does so in \BwAgreeOff{} and \HpAgreeOff{}. CRN's total regret (the gap to the best candidate,
+summed over states) is \BwRegretRatio{} and \HpRegretRatio{} of the corresponding official totals. With a fresh seed set per state, drawn three times
+on the RTX~5090, the two rates are \PssAgreeCrn{} and \PssAgreeOff{} (difference \PssAgreeDiff, CI
+\PssAgreeDiffCI), and CRN captures \PssCapDiff{} (CI \PssCapDiffCI) more of the headroom.
+
+\begin{table}[t]
+\centering
+\small
+\setlength\tabcolsep{2.2pt}
+\caption{Matched-budget schedules on all \MbN{} confirmation states (second RTX~3090), each scoring the official
+candidates. $C$: captured headroom. Plan: planning seconds per decision. Last three columns: fraction of decisions
+that differ from a full-budget reference with fresh noise, overall and in the thirds of states with the smallest and
+largest gap between the reference's top two candidates.}
+\label{tab:matched}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & & & & \multicolumn{3}{c@{}}{Differs from reference} \\
+\cmidrule(l){5-7}
+Planner & Fwd & $C$ & Plan & All & Close & Far \\
+\midrule
+\TabMatchedRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Matched budget on all 100 states.} \Cref{tab:matched} scores the official candidates of every
+confirmation state with each 128-pass schedule (protocol in \cref{app:baselines}); all four plan in
+\MbPlanLo--\MbPlanHi\,s per decision. CRN $2\times1$ beats independently seeded $2\times1$ by \MbDiffCoupling{} (CI
+\MbDiffCouplingCI), so the gain comes from sharing noise, not from the smaller schedule. Halving is slightly better
+than $2\times1$ (\MbDiffHalv, CI \MbDiffHalvCI) but plans \MbHalvSlower{} longer, and $3\times1$ is not clearly
+better (\MbDiffThree, CI \MbDiffThreeCI); we keep the $2\times1$ schedule that we froze on development states. Where
+the reference's top two candidates are far apart, \sys's choice differs from it in \MbFarCrn{} of decisions
+(official: \MbFarOff); where they are close, even the full CRN ensemble on other noise differs in \MbCloseFull. A
+short schedule could also shift some candidates' scores more than others. Against the full 15-member grid on the
+same noise, with a second CRN set to separate bias from noise, the systematic shift of $2\times1$ is \ShiftSd{} of
+the between-candidate standard deviation, and it does not shrink the gaps (slope \ShiftSlope). \Cref{app:baselines}
+adds ten-state results on the RTX~5090 and H100 and a MARS-style baseline~\cite{cosmos16_261017141}.
+
+\subsection{Is condition sharing safe?}
+\label{sec:shareeval}
+
+Condition sharing approximates DiT evaluations at a fixed denoising schedule. On each of the 100 confirmation states
+we score two candidate sets (the official candidates and \sys's) with two independent CRN seed sets, once with and
+once without future-stage sharing, which gives 400 paired decisions. Sharing changes captured headroom by
+\ShareEffect{} (CI \ShareEffectCI). It does change the chosen candidate in \ShareChangeLo--\ShareChangeHi{} of
+decisions, and the changes go both ways. Sharing also changes the batch shape, because the reference row runs alone.
+A control arm without sharing but with the same split into 1 and 7 rows (second RTX~3090; same candidates, seeds, and
+order; \SplitN{} decisions) separates the two. Its other seven rows come out bitwise identical to the 8-row batch in
+all \SplitRowsSame{} decisions, so the shape changes only \SplitShapeN{} decisions (\SplitShapePct), through the
+first row. Reusing the reference row's keys and values changes \SplitShareN{} (\SplitSharePct; $\Delta C=\SplitDelta$,
+CI \SplitDeltaCI), mostly where the top two candidates are close (\SplitClose{} of the closest third, \SplitFar{} of
+the farthest). Nor does sharing favor the reference row's candidate:
+the final pipeline picks it in \RefRowLo--\RefRowHi{} of \RefRowN{} decisions on the three GPUs (chance: 12.5). On the RTX~5090 the effect is \BwShareEffect{} (CI \BwShareEffectCI). On the H100 it
+is \HpShareEffect{} (CI \HpShareEffectCI), a small loss whose interval excludes zero. \sys therefore makes
+future-stage sharing a per-GPU switch, and we recommend turning it off on the H100: this adds \HpFutShareSave\,s per
+decision and lowers the H100 speedups to about \HpFactNoFut$\times$ (\cref{tab:factorial}) and \HpSpeedNoFut$\times$
+(end to end). The measurements reported here keep it on for all three GPUs. We detect no loss in the candidates from action-stage sharing: it shifts their mean value by $-0.32\times10^{-4}$ (CI
+$[-0.99,+0.25]\times10^{-4}$, 80 paired candidates; between-candidate standard deviation $4.2\times10^{-4}$) and leaves
+their diversity unchanged, and CRN, scored without sharing, selects among them as well as among the official ones
+(\AMinusS, CI \AMinusSCI).
+
+\subsection{Determinism}
+\label{sec:det}
+
+\begin{table}[t]
+\centering
+\small
+\setlength\tabcolsep{3pt}
+\caption{What changes a coupled ($2\times1$ CRN) decision on the 100 confirmation states. With the official
+loader's cuDNN autotuning, the candidates themselves differ across processes; a fresh \sys process reproduces every
+decision bitwise.}
+\label{tab:det}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & \multicolumn{3}{c@{}}{Decisions changed} \\
+\cmidrule(l){2-4}
+Source of change & RTX~3090 & RTX~5090 & H100 \\
+\midrule
+Reseeding & \ReseedFlip & \BwReseedFlip & \HpReseedFlip \\
+Batch size 1, 2, 4, or 16, not 8 & \FlipMinRate--\FlipMaxRate & \BwFlipMinRate--\BwFlipMaxRate & \HpFlipMaxRate \\
+Future-stage cond.\ sharing & \ShareChangeLo--\ShareChangeHi & \BwShareChangeLo--\BwShareChangeHi & \HpShareChangeLo--\HpShareChangeHi \\
+cuDNN autotuning (official) & differ & differ & differ \\
+\sys, fresh process & 0\% & 0\% & 0\% \\
+\sys, second RTX~3090 & \SmOtherFlip & -- & -- \\
+\sys, \SmHalf{} or \SmQuarter{} of 82 SMs & \SmHalfFlip, \SmQuarterFlip & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Cross-process.} With the official loader, identical code and inputs produced bitwise-identical actions in
+some processes and actions differing by $5$--$7\times10^{-3}$ in others, enough to change the candidates and, once,
+the official winner; with autotuning off and deterministic algorithms, fresh processes agree bitwise
+(\cref{app:detdetail}). At scale, a fresh
+\sys process reproduced the candidates, scores, and decisions of all 100 confirmation states bitwise on each of the
+three GPUs, and a second RTX~3090 in another machine (same driver and libraries) makes the same 100 decisions, with
+identical candidates and scores on the \XmN{} states we compared bitwise. Restricted to a part of its SMs, it does not (\cref{tab:det,app:detdetail}).
+
+\paragraph{Batch shape.} Within a process and without sharing, reversing a batch's row order, replacing half of its rows, or duplicating
+rows leaves every row bitwise unchanged, but changing the batch size changes the outputs (5 states, batch sizes
+from 1 to 48). The cause is GEMMs whose cuBLAS kernel changes with the batch size~\cite{he2025nondeterminism}: those of the
+timestep embedding and AdaLN modulation (11 rows per sample) and, at batch size 1, the cross-attention key/value and
+final projections; all other GEMMs, attention, and normalizations return identical rows at every batch size
+(\cref{app:detdetail}).
+
+\Cref{tab:det} shows the
+consequence at scale (per batch size: \cref{fig:determinism} in \cref{app:detdetail}). On the 100 confirmation states, scoring the same candidates with the same noise in batches of
+1, 2, 4, or 16 rows instead of 8 moves the candidate-relative $2\times1$ scores by
+\FlipPertLo--\FlipPertHi$\times10^{-4}$ (rms), as much as two independent seed sets differ
+(\ReseedDiffRms$\times10^{-4}$), and changes \FlipMinRate--\FlipMaxRate{} of the decisions, nearly as many as
+reseeding does (\cref{tab:det}). The flips go both ways: captured headroom stays at \FlipCapLo--\FlipCapHi{}, against
+\FlipCapEight{} for the canonical shape (\sys's own candidates, \cref{sec:latency}). Determinism therefore does not buy average quality; it buys replayability. Without it, a replay or an audit computes a different answer for up to \FlipMaxRate{} of the
+states; online and replayed decisions of an adaptive executor disagreed on up to 30\%. On the H100 every row is bitwise identical for every batch
+size we tested (1 to 48), so canonical shapes matter only on the RTX~3090 and RTX~5090.
+
+\paragraph{Cost.} Pinned deterministic cuDNN algorithms cost nothing measurable: a \sys decision takes
+\DetFixed\,s with them and \DetBench\,s with autotuning (medians; 5 states, 2 alternating repetitions each). A planner issues all of its own batches, so canonical shapes
+are free, and it needs no batch-invariant kernels, which cost LLM serving substantial
+throughput~\cite{he2025nondeterminism,gond2026llm42,zhao2026corun}. Where shapes vary, as in an adaptive executor, computing these \RowLinears{}
+GEMMs one sample at a time suffices on the RTX~3090: the $2\times1$ scores are then bitwise identical for batch
+sizes 1 to 16 on all \RowStates{} confirmation states, for \RowCost{} more time.
+
+\subsection{Generality and scaling}
+\label{sec:general}
+
+\paragraph{A second benchmark.} RoboCasa offers simulated task success. On \RcN{} saved RoboCasa states we score 8
+same-checkpoint candidates with the AR value (1-step future, 1-step value; 4 members, 3 repetitions) under both
+seedings. The noise structure carries over: \RcCommonMode{} of a member's candidate-relative noise is common-mode,
+CRN reduces the relative noise of a 4-member mean by $\RcNoiseRatio\times$, and self-agreement rises from
+\RcAgreeInd{} to \RcAgreeCrn. On the \RcNMixed{} states where candidates differ in success, however, the selected
+candidates succeed no more often than a random choice under both seedings (\RcSuccInd{} independent, \RcSuccCrn{} CRN,
+\RcSuccRand{} random). We see two reasons. First, these states show no repeatable success gap between candidates.
+Each candidate has two continuation rollouts; picking the best candidate by one rollout and checking it in the other
+gives 0.42, against \RcSuccRand{} for a random pick (gain CI $[-0.06, +0.13]$), in line with an audit that finds
+most RoboCasa states offer no separable candidates~\cite{cosmos04_261041970}. Second, the RoboCasa scorer is the
+policy checkpoint's own value prediction, not a separately fine-tuned planning model as on ALOHA. \sys makes the
+planner's decision cheaper and stable; it cannot make the value model informative.
+% Split-half: experiments/splithalf_oracle.py on the H0 rollouts (2026-11-20); the record is not in this repository.
+
+\paragraph{Scaling with the number of candidates.} Because the CRN schedule lowers the
+cost of a candidate from 61 to 16 passes, the
+same budget buys more candidates: $N=16$ costs \TFinalSixteen\,s on the RTX~3090 and improves the decision
+(\cref{sec:latency}). From $N=4$ to 32, time grows linearly and memory stays nearly flat, because \sys never issues
+more than 8 rows per call; on the H100 it is \HpScaleSpeedLo--\HpScaleSpeedHi$\times$ faster than the official
+planner with the same $N$ (\cref{app:scaling}).
+
+% =====================================================================================================
+\section{When Does Coupling Apply?}
+\label{sec:apply}
+
+In searches with controllable rollout seeds, pilot runs can estimate how much shared draws reduce the
+variance of candidate differences (\cref{sec:crn}). A large reduction motivates testing a smaller ensemble.
+The two-stage rule (\cref{eq:istar}) guides allocation between futures and values, while measured throughput
+at several batch sizes shows how much batching saves. Shared input tokens also offer a potential saving.
+In a bidirectional transformer their hidden states depend on each candidate, so a new workload requires a
+quality check before reusing them. A planner that controls its batch sizes can test fixed shapes for reproducibility.
+
+% =====================================================================================================
+\section{Related Work}
+
+\paragraph{Test-time search for robot policies.} Best-of-$N$ selection for world action models has been studied with
+geometric verifiers~\cite{cosmos02_260717454} and composite scorers~\cite{cosmos03_261103585}. Gao et
+al.~\cite{gao2026selectable} use common noise and shared-seed simulator continuations to measure selectable headroom,
+the success gap between the best and the average candidate, and find that Cosmos Policy's value head recovers almost
+none of it. Our captured headroom normalizes the same gap in the planner's own score. We share noise inside the
+planner, size its two-stage ensemble, and co-design its execution. An audit of candidate
+selection for Cosmos Policy on RoboCasa finds that most states offer no separable candidates and that FLOP reductions
+translate poorly into wall-clock gains~\cite{cosmos04_261041970}; a same-state branching study likewise finds the
+selection opportunity concentrated in few decisions~\cite{yuan2026beyond}. Test-time search also helps language
+models~\cite{snell2024scaling,brown2024monkeys}, where early rejection~\cite{sun2024specrej} and adaptive
+stopping~\cite{aggarwal2023adaptive} cut its cost, and image diffusion models~\cite{ma2025diffscaling}. CachedSearch~\cite{cosmos05_260723159} measures how step caching affects
+verifier rankings in video generation and can regenerate the winner at full cost.
+
+\paragraph{Accelerating diffusion transformers.} Single-sample diffusion and world-model inference is accelerated by
+feature caching across steps~\cite{cosmos06_241005317,cosmos07_250403140,cosmos08_241102397}, reuse across
+requests~\cite{cosmos09_260404451}, attention and step skipping~\cite{cosmos16_261017141}, reuse across replanning
+steps~\cite{cosmos17_260934608}, replay of cached action chunks~\cite{cosmos18_261100524}, and patch- or pipeline-parallel execution across
+GPUs~\cite{li2024distrifusion,fang2024xdit}. These methods make each evaluation cheaper or skip it; \sys reduces the number of evaluations and shares observation tokens.
+
+\paragraph{Shared prefixes.} LLM serving systems share the key--value cache of common prompt
+prefixes~\cite{kwon2023vllm,zheng2024sglang} and compute attention over shared prefixes
+efficiently~\cite{juravsky2024hydragen,ye2025flashinfer}; $\pi_0$ caches its observation prefix across flow-matching
+steps~\cite{black2024pi0}, and OminiControl2 trains a DiT to reuse condition features across denoising
+steps~\cite{tan2025ominicontrol2}. \sys shares condition tokens across candidates without retraining, an approximation whose effect on decisions we measure.
+
+\paragraph{Ranking and selection.} Selecting the best of $k$ alternatives with limited sampling effort is a classical
+problem~\cite{kim2001kn,chen2000ocba,karnin2013sh,li2018hyperband}, and CRN is its standard variance-reduction
+tool~\cite{nelson1995crn,glasserman1992crn}. PEGASUS fixes random scenarios to compare policies on the same
+draws~\cite{ng2000pegasus}; CRN also reduces variance in Monte-Carlo tree search~\cite{veness2011mcts} and
+rollout-based planning, where it is not guaranteed to help~\cite{yadav2026crnplanning}. We measure why it helps in diffusion planners (the
+seed dominates the noise), derive its allocation, and co-design it with the executor.
+
+\paragraph{Determinism.} Parallel floating-point results depend on reduction order; reproducible summation removes
+this dependence at a cost~\cite{demmel2013fast}. Deep-learning frameworks
+expose nondeterministic kernels and autotuning that hamper reproducible training~\cite{chen2022reproducible}. LLM
+serving is nondeterministic because kernels are not batch-invariant; batch-invariant kernels fix this at a throughput
+cost~\cite{he2025nondeterminism}, LLM-42 enforces determinism only where needed~\cite{gond2026llm42}, CoRun
+pads decode batches to a fixed shape~\cite{zhao2026corun}, and BlockLock fixes the batch geometry that a protected
+request sees~\cite{qi2026blocklock}. We find the same dependence in DiTs, but a planner issues its own batches, so its static
+schedule needs no padding.
+
+% =====================================================================================================
+\section{Limitations}
+
+Our main quality metric is expected model score on recorded ALOHA observations, not task success: we had no ALOHA
+robot. That this score matters rests on the gain Cosmos Policy reports for planning with it on real
+robots~\cite{cosmos01_260116163}; on RoboCasa, the value model's choices did no better than random
+(\cref{sec:general}), so closed-loop experiments must show whether higher captured headroom raises task success. We
+hold out states, not episodes: the 140 states come from 89 episodes, and 16 confirmation states share one with a
+development state; the intervals treat states as independent and may understate uncertainty. We study one model
+family on two benchmarks, with each decision on one GPU; the independent-reference and per-state-seed checks ran on
+the RTX~5090 only. The held-out common-mode fraction (0.80) missed its pre-specified 0.90. Both planners run in
+PyTorch eager mode: if CUDA Graphs removed all idle time of the baseline only, the H100 speedup in
+\cref{tab:factorial} would fall to about \HpGraphOffOnly$\times$, and with graphs in both to about
+\HpGraphBoth$\times$ (estimated from the busy fractions of \cref{sec:char}). We kept the action stage's 10 denoising
+steps, since fewer steps change the candidates. Bitwise reproducibility holds for a fixed GPU model, software stack,
+and number of SMs, as cuBLAS guarantees~\cite{nvidia2025cublas}; we did not test agreement across GPU models. CRN is
+not guaranteed to help~\cite{yadav2026crnplanning}; our variance model checks this from a few member sets.
+
+% =====================================================================================================
+\section{Conclusion}
+
+On recorded ALOHA states, coupling the diffusion noise lets a 128-pass ensemble rank candidates more accurately
+by expected model score than the official 488-pass planner. With batching and approximate condition sharing,
+\sys runs \SpeedAllLo--\SpeedAllHi$\times$ faster on the three GPUs tested. A fresh process reproduces its decisions
+on each fixed hardware and software configuration. On RoboCasa, greater ranking stability did not translate into
+higher task success. Closed-loop evaluation on ALOHA remains future work.
+
+\section*{Workload Distribution}
+\todo{From paper/team\_info.md.} \textbf{Ting-Wei Lin:} \todo{contribution}. \textbf{Hsiang-Sheng Huang:}
+\todo{contribution}. \textbf{Jui-Yu Wang:} \todo{contribution}. \textbf{Li-Lun Tseng:} \todo{contribution}.
+
+\begin{acks}
+\todo{Acknowledgments from paper/team\_info.md, or drop this sentence.} Generative AI disclosure: we used AI
+assistants (Claude Code) to help write the experiment and analysis scripts, check results, and draft and edit the
+text. The authors reviewed all code, numbers, and text. \todo{The team confirms this statement.}
+\end{acks}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{../references}
+
+\appendix
+\crefalias{section}{appendix} % newer LaTeX kernels otherwise print "Section C" for appendix references
+
+\section{Scaling with the number of candidates}
+\label{app:scaling}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig_scaling.pdf}
+\caption{Time per decision versus the number of candidates $N$ on the first 10 confirmation states (both axes
+logarithmic). Labels give the speedup of \sys over the batched official planner with the same $N$.}
+\Description{Two log-log line plots, RTX 5090 and H100, of seconds per decision against 4, 8, 16, and 32 candidates.
+Both planners grow linearly with the number of candidates; Lockstep stays 4.5 to 5.2 times faster on the RTX 5090 and
+3.5 to 5.7 times faster on the H100, with the smallest speedup at 4 candidates.}
+\label{fig:scaling}
+\end{figure}
+
+\Cref{fig:scaling} extends \cref{sec:general} to every candidate count we ran on the RTX~5090 and the H100, with the
+protocol of \cref{tab:factorial}. On the H100, $N=4$, 8, 16, and 32 take \HpScaleTFour, \HpScaleTEight,
+\HpScaleTSixteen, and \HpScaleTThirtyTwo\,s (RTX~5090: \BwScaleTEight\,s for $N=8$). Both planners scale linearly with $N$, so once the batches are full ($N\ge8$) the speedup is
+nearly constant, about \BwScaleSpeedHi$\times$ on the RTX~5090 and \HpScaleSpeedHi$\times$ on the H100. At $N=32$, \sys evaluates \BwScaleThruLock{} and \HpScaleThruLock{} candidates per second on the two
+GPUs, against \BwScaleThruOff{} and \HpScaleThruOff{} for the official planner. The speedup drops at $N=4$ (\BwScaleSpeedLo$\times$ and \HpScaleSpeedLo$\times$), most on
+the H100, where a decision with 4-row batches takes three quarters as long as one with 8-row batches (medians
+\HpScaleTFourMed{} and \HpScaleTEightMed\,s). Part of the H100's drop is warm-up: the run's first decision, \sys at
+$N=4$, took \HpScaleFirstT\,s, and with medians the H100's speedup at $N=4$ is \HpScaleSpeedFourMed$\times$.
+Peak allocation stays between \HpScaleMemLo{} and \HpScaleMem\,GiB for \sys on both GPUs (official: at
+most \HpScaleMemOffHi\,GiB), because \sys issues at most 8 rows per call whatever $N$ is.
+
+\section{Wave quantization at batch size 1}
+\label{app:trace}
+
+A row has 2,156 tokens, so each $2048\times2048$ attention projection forms 272 output tiles of $128\times128$, 1.6
+waves on the RTX~5090's 170 SMs: the partial last wave idles 20\% of SM time (RTX~3090: 17\%; 16 rows: about 2\%).
+This explains part, but not all, of the RTX~5090's batch-1 loss in \cref{fig:compute}; we kept no kernel trace
+of that GPU, so we do not attribute the rest.
+
+\section{The Gaussian selection model}
+\label{app:model}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig_noise_model.pdf}
+\caption{A Gaussian selection model predicts the measured captured headroom of 459 static ensemble configurations
+from each configuration's per-state relative noise variance (development states). On the 100 confirmation
+states its error for CRN configurations is \NmConfCrnMae.}
+\Description{Scatter plot of measured versus predicted captured headroom; CRN points cluster near the diagonal at
+0.88 to 0.99, shifted-seed points lie mostly below the diagonal between 0.24 and 0.88.}
+\label{fig:model}
+\end{figure}
+
+\Cref{fig:model} compares the model of \cref{sec:alloc} with the replayed configurations on the development states.
+The model uses only each configuration's per-state relative noise variance and the replay reference as $\mu$.
+
+\section{Matched-budget comparisons}
+\label{app:baselines}
+
+\begin{table}[tb]
+\centering
+\small
+\setlength\tabcolsep{2.4pt}
+\caption{RTX~3090 comparisons on \ReviewN{} confirmation states using two planning seed sets per
+state. C is normalized by the official candidates' reference headroom. It can exceed 1 for the full \sys pipeline,
+which generates its own candidates. Latencies sum the measured stages in seconds. Fwd counts complete DiT
+backbones. The MARS variant also runs cached steps.}
+\label{tab:baselines}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Configuration & Fwd & C & p50 & p95 & GiB \\
+\midrule
+\TabReviewRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:baselines} uses the first two confirmation states per task on the RTX~3090 that ran the main experiments,
+with latencies. At the same 128-pass budget, CRN $2\times1$ beats independently seeded $2\times1$ by
+\ReviewCoupling{} (paired CI \ReviewCouplingCI; RTX~5090 and H100: \BwReviewCoupling{} and \HpReviewCoupling, CIs
+above zero). The $3\times1$ allocation differs from $2\times1$ by \ReviewAllocation{} (CI \ReviewAllocationCI), and
+halving differs from the static one-step allocation by \ReviewHalving{} (CI \ReviewHalvingCI). Reusing the first DiT
+residual within each diffusion trajectory, as MARS does for fine-grained motion~\cite{cosmos16_261017141}, differs
+from direct one-step inference with the same number of full backbone calls by \ReviewMars{} (CI \ReviewMarsCI;
+RTX~5090: \BwReviewMars, H100: \HpReviewMars). \Cref{tab:matched} repeats the four 128-pass scoring arms on all
+\MbN{} confirmation states on the second RTX~3090. Its reference is the full-budget evaluation of
+\cref{sec:method} (15 members of fresh CRN noise, independent of every decision), and the thirds split the states by
+that reference's gap between its top two candidates.
+
+All scoring arms in \cref{tab:baselines,tab:matched} except the full \sys pipeline share the serial action set. In
+\cref{tab:baselines}, one measured action-stage time per set is added to each synchronized planning time. The stored full-budget evaluation uses noise
+independent of these decisions, and both action sets use the same reference mean and scale. The independently seeded
+and CRN $2\times1$ arms have disjoint future and value seed streams under both treatments. The $3\times1$ and halving
+arms use one-step futures and values. Halving spends eight future--value draws in each of three rounds with 8, 4, and
+2 active candidates, ranking by the new draws in each round. The MARS port reuses the first DiT residual within each
+future or value diffusion trajectory while keeping the original solver~\cite{cosmos16_261017141}; this ports one mechanism of MARS, not the full system. Direct one-step
+inference uses the same action candidates, seeds, aggregation, and number of full backbone calls.
+
+\section{Determinism: autotuning, batch size, and SM count}
+\label{app:detdetail}
+
+In a controlled test with ten fresh processes alternating between the official setting and the fixed one (no
+autotuning, deterministic algorithms), the official setting produced three distinct candidate sets on each of three
+states, while the fixed setting made all five processes bitwise identical (RTX~5090 and H100: \BwCudnnDistinct{} and
+\HpCudnnDistinct{} distinct candidate sets per state versus \BwCudnnFixedDistinct).
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig_determinism.pdf}
+\caption{RTX~3090, CRN $2\times1$: fraction of the 100 confirmation decisions that change when only the batch size
+differs from the canonical 8 rows (same candidates and noise), compared with reseeding.}
+\Description{Bar chart of the percentage of decisions changed for batch sizes 1, 2, 4, and 16, with a dashed line for
+reseeding.}
+\label{fig:determinism}
+\end{figure}
+
+Testing each operation of a DiT forward in isolation on the RTX~3090 locates the cause of the batch-size dependence
+in \cref{sec:det}: the small GEMMs of the timestep embedding and AdaLN modulation (11 rows per sample) change
+their split-K reduction with the batch size~\cite{he2025nondeterminism}, and at batch size 1 so do the kernels of the
+cross-attention key/value (512 text tokens) and final projections. These are the \RowLinears{} GEMMs computed per
+sample in \cref{sec:det}. All other GEMMs, attention, and normalizations return identical rows at every batch size,
+even where cuBLAS switches kernels.
+
+Limited by MPS to \SmHalf{} or \SmQuarter{} of its 82
+SMs, the second RTX~3090 generates different candidates (actions differ by \SmActDiffLo--\SmActDiffHi$\times10^{-3}$)
+and changes \SmHalfFlip{} or \SmQuarterFlip{} of the decisions: cuBLAS guarantees identical results only for the same number of
+SMs~\cite{nvidia2025cublas}.
+
+\section{A reference built from independent seeds}
+\label{app:reference}
+
+The reference that scores the configurations of \cref{sec:quality} is built mostly from CRN sets, so we checked it against three extra
+sets that seed every candidate, future, and value independently (100 confirmation states, RTX~5090). Pooled over
+member types, CRN members differ from independent ones by \IidBias{} (CI over seeds \IidBiasSeedCI) in units of $10^{-4}$, against
+a median candidate spread of \IidSpread. Under a reference built only from the independent sets,
+CRN $2\times1$ still captures \RefIndCrnMinusOff{} (CI \RefIndCrnMinusOffCI) more of the headroom than the official
+planner, while an independently seeded $3\times5$ ensemble differs from CRN $2\times1$ by \RefIndEnsMinusCrn{}
+(CI \RefIndEnsMinusCrnCI). This is consistent with a gain that comes from sharing noise across candidates, not from
+removing the official seed shifts. Absolute captured values depend on the reference: the noisier independent reference inflates the
+headroom estimate and lowers every configuration (CRN $2\times1$: \RefIndCapCrn{} versus \RefCurCapCrn).
+
+\section{Artifact}
+\label{app:artifact}
+
+The code, the per-decision records, and the analysis and build scripts are at
+\url{https://github.com/benson0402/lockstep-planner}; its README documents the hardware and environment. The confirmation run takes \GpuHoursConf{}, \BwGpuHoursConf{}, and \HpGpuHoursConf{} GPU-hours on
+the RTX~3090, RTX~5090, and H100, respectively. All runs use the same upstream revision and software stack
+(PyTorch 2.7.0, CUDA 12.8, cuDNN 9.7.1, FlashAttention 2.7.3, Transformer Engine 2.2), in eager mode on one idle GPU.
+The RTX~3090 (24\,GB, 82 SMs) uses driver 595.99. The RTX~5090 (32\,GB, 170 SMs) uses driver 580.178 on a Core
+Ultra 7 265K host. The H100 SXM (80\,GB, 132 SMs) uses driver 550.127 on a dual Xeon Platinum 8480+ host.
+The second RTX~3090 (driver 595.99, Core i7-9700 host) serves only the cross-machine and SM-count checks.
+
+\end{document}
