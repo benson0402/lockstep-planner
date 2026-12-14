@@ -1,0 +1,12 @@
+{
+  "args": {
+    "run": "l3090rb_scale",
+    "n_obs": 140,
+    "start": 115,
+    "pool_sets": "off0,off1,crn0",
+    "eval_set": "crn8",
+    "per_state_seeds": false,
+    "replicate": 0,
+    "no_n16": true
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "steps1": {
+    "B1": {
+      "rel_sd_mean": 6.47069015366801e-05,
+      "max_abs_max": 0.00030863285064697266,
+      "same_argmax": 0.8
+    },
+    "B2": {
+      "rel_sd_mean": 6.977652412395427e-05,
+      "max_abs_max": 0.00034797191619873047,
+      "same_argmax": 0.8
+    },
+    "B4": {
+      "rel_sd_mean": 7.854949019139223e-05,
+      "max_abs_max": 0.0003587007522583008,
+      "same_argmax": 0.6
+    },
+    "B16": {
+      "rel_sd_mean": 7.02805044886116e-05,
+      "max_abs_max": 0.0002364516258239746,
+      "same_argmax": 0.6
+    },
+    "B24": {
+      "rel_sd_mean": 7.621100993886624e-05,
+      "max_abs_max": 0.000459522008895874,
+      "same_argmax": 0.6
+    },
+    "B48": {
+      "rel_sd_mean": 7.9110849333485e-05,
+      "max_abs_max": 0.000322192907333374,
+      "same_argmax": 0.8
+    },
+    "B8_reversed": {
+      "rel_sd_mean": 0.0,
+      "max_abs_max": 0.0,
+      "same_argmax": NaN
+    }
+  },
+  "steps5": {
+    "B1": {
+      "rel_sd_mean": 5.776026721938071e-05,
+      "max_abs_max": 0.00022423267364501953,
+      "same_argmax": 0.6
+    },
+    "B2": {
+      "rel_sd_mean": 6.312434627699621e-05,
+      "max_abs_max": 0.00030118227005004883,
+      "same_argmax": 0.8
+    },
+    "B4": {
+      "rel_sd_mean": 6.402163955859666e-05,
+      "max_abs_max": 0.000273287296295166,
+      "same_argmax": 0.6
+    },
+    "B16": {
+      "rel_sd_mean": 5.552336307919097e-05,
+      "max_abs_max": 0.00022393465042114258,
+      "same_argmax": 0.8
+    },
+    "B24": {
+      "rel_sd_mean": 5.831749835375356e-05,
+      "max_abs_max": 0.00020000338554382324,
+      "same_argmax": 0.8
+    },
+    "B48": {
+      "rel_sd_mean": 6.41613828818203e-05,
+      "max_abs_max": 0.0002206563949584961,
+      "same_argmax": 0.6
+    },
+    "B8_reversed": {
+      "rel_sd_mean": 0.0,
+      "max_abs_max": 0.0,
+      "same_argmax": NaN
+    }
+  },
+  "future": {
+    "B1": 0.09259271621704102,
+    "B2": 0.10030877590179443,
+    "B4": 0.10802483558654785,
+    "B16_first": 0.13117289543151855,
+    "B16_second": 0.13117289543151855,
+    "B8_reversed": 0.0,
+    "B8_content_half": 0.0
+  },
+  "downstream": {
+    "rel_sd_mean": 0.00013273526841504112,
+    "same_argmax": 0.8
+  }
+}

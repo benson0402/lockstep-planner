@@ -1,0 +1,486 @@
+% 由 experiments/paper_numbers.py 自動產生，請勿手改。
+\newcommand{\DevCrnAgreeFull}{\ensuremath{0.89}}
+\newcommand{\HeldCrnAgreeFull}{\ensuremath{0.86}}
+\newcommand{\ConfCrnAgreeFull}{\ensuremath{0.78}}
+\newcommand{\TabNoiseRows}{ALOHA development & 20 & 0.95 & 22 & 0.33 & 0.89 \\ ALOHA held-out & 20 & 0.80 & 16 & 0.30 & 0.86 \\ ALOHA confirmation & 100 & 0.92 & 19 & 0.24 & 0.78 \\}
+\newcommand{\TabAllocRows}{Official (shifted, $3\times5$) & 488 & 0.61 & 0.73 & 0.65 & 0.66 \\ Shifted, $3\times5$, mean & 488 & 0.61 & 0.73 & 0.64 & 0.65 \\ Shifted, 1 member & 96 & 0.72 & 0.64 & 0.66 & 0.66 \\ Shifted, $2\times1$ & 128 & 0.59 & 0.67 & 0.68 & 0.67 \\ Shifted, racing & 134--140 & 0.72 & 0.71 & 0.74 & 0.73 \\ Shifted, halving & 205 & 0.63 & 0.68 & 0.65 & 0.65 \\ Shifted, screen $\to$ top 2 & 194 & 0.71 & 0.66 & 0.65 & 0.66 \\ CRN, $3\times5$ & 488 & 0.99 & 0.97 & 0.95 & 0.96 \\ CRN, 1 member & 96 & 0.92 & 0.91 & 0.89 & 0.90 \\ CRN, racing & 117--133 & 0.98 & 0.95 & 0.93 & 0.94 \\ CRN, 6 candidates, $2\times1$ & 96 & 0.90 & 0.93 & 0.82 & 0.85 \\ CRN, $3\times1$, one-step & 128 & 0.98 & 0.98 & 0.95 & 0.96 \\ \textbf{\sys, CRN $2\times1$} & \textbf{128} & \textbf{0.99} & \textbf{0.94} & \textbf{0.93} & \textbf{0.94} \\ \quad $\Delta$ vs.\ official & & {\footnotesize$+0.38$} & {\footnotesize$+0.21$} & {\footnotesize$+0.28$} & {\footnotesize$+0.28$} \\}
+\newcommand{\DevDeltaTwo}{\ensuremath{+0.38}}
+\newcommand{\DevDeltaTwoCI}{\ensuremath{[+0.26, +0.51]}}
+\newcommand{\DevOffCapTwo}{\ensuremath{0.61}}
+\newcommand{\DevCrnCapTwo}{\ensuremath{0.99}}
+\newcommand{\HeldDeltaTwo}{\ensuremath{+0.21}}
+\newcommand{\HeldDeltaTwoCI}{\ensuremath{[+0.10, +0.32]}}
+\newcommand{\HeldOffCapTwo}{\ensuremath{0.73}}
+\newcommand{\HeldCrnCapTwo}{\ensuremath{0.94}}
+\newcommand{\ConfDeltaTwo}{\ensuremath{+0.28}}
+\newcommand{\ConfDeltaTwoCI}{\ensuremath{[+0.21, +0.36]}}
+\newcommand{\ConfOffCapTwo}{\ensuremath{0.65}}
+\newcommand{\ConfCrnCapTwo}{\ensuremath{0.93}}
+\newcommand{\AllDeltaTwo}{\ensuremath{+0.28}}
+\newcommand{\AllDeltaTwoCI}{\ensuremath{[+0.23, +0.35]}}
+\newcommand{\AllOffCapTwo}{\ensuremath{0.66}}
+\newcommand{\AllCrnCapTwo}{\ensuremath{0.94}}
+\newcommand{\AllCrnBetter}{\ensuremath{116}}
+\newcommand{\AllStates}{\ensuremath{140}}
+\newcommand{\AllCommonModePct}{\ensuremath{92\%}}
+\newcommand{\AllOffAgreePct}{\ensuremath{26\%}}
+\newcommand{\ReplayShiftShort}{\ensuremath{0.68}}
+\newcommand{\ReplayThree}{\ensuremath{0.95}}
+\newcommand{\ReplayCoupling}{\ensuremath{+0.25}}
+\newcommand{\ReplayCouplingCI}{\ensuremath{[+0.18, +0.32]}}
+\newcommand{\ReviewN}{\ensuremath{10}}
+\newcommand{\TabReviewRows}{Official (batched) & 488 & 0.712 & 68.1 & 68.2 & 10.9 \\ MARS residual reuse & 224 & 0.848 & 32.6 & 32.7 & 11.0 \\ Direct one-step & 224 & 0.863 & 32.6 & 32.7 & 10.8 \\ \sys & 128 & 1.057 & 12.9 & 13.0 & 8.9 \\ Independent $2\times1$ & 128 & 0.708 & 19.7 & 19.8 & 9.0 \\ CRN $2\times1$ & 128 & 0.891 & 19.7 & 19.8 & 9.0 \\ CRN $3\times1$, one-step & 128 & 0.925 & 19.7 & 19.8 & 8.9 \\ CRN sequential halving & 128 & 0.928 & 19.9 & 20.0 & 8.9 \\}
+\newcommand{\ReviewCoupling}{\ensuremath{+0.183}}
+\newcommand{\ReviewCouplingCI}{\ensuremath{[+0.0024, +0.4018]}}
+\newcommand{\ReviewAllocation}{\ensuremath{+0.034}}
+\newcommand{\ReviewAllocationCI}{\ensuremath{[+0.0001, +0.0708]}}
+\newcommand{\ReviewHalving}{\ensuremath{+0.002}}
+\newcommand{\ReviewHalvingCI}{\ensuremath{[-0.0150, +0.0185]}}
+\newcommand{\ReviewMars}{\ensuremath{-0.015}}
+\newcommand{\ReviewMarsCI}{\ensuremath{[-0.0449, +0.0000]}}
+\newcommand{\ConfOffCap}{\ensuremath{0.65}}
+\newcommand{\ConfOffCapCI}{\ensuremath{[0.57, 0.72]}}
+\newcommand{\ConfCrnCap}{\ensuremath{0.93}}
+\newcommand{\ConfCrnCapCI}{\ensuremath{[0.90, 0.96]}}
+\newcommand{\ConfDelta}{\ensuremath{+0.28}}
+\newcommand{\ConfDeltaCI}{\ensuremath{[+0.21, +0.36]}}
+\newcommand{\ConfOffAgree}{\ensuremath{0.24}}
+\newcommand{\ConfCrnAgree}{\ensuremath{0.74}}
+\newcommand{\ConfCommonMode}{\ensuremath{0.92}}
+\newcommand{\ConfNoiseRatio}{\ensuremath{19}}
+\newcommand{\ConfN}{\ensuremath{200}}
+\newcommand{\AllOffCap}{\ensuremath{0.66}}
+\newcommand{\AllOffCapCI}{\ensuremath{[0.59, 0.71]}}
+\newcommand{\AllCrnCap}{\ensuremath{0.94}}
+\newcommand{\AllCrnCapCI}{\ensuremath{[0.92, 0.96]}}
+\newcommand{\AllDelta}{\ensuremath{+0.28}}
+\newcommand{\AllDeltaCI}{\ensuremath{[+0.23, +0.35]}}
+\newcommand{\AllOffAgree}{\ensuremath{0.26}}
+\newcommand{\AllCrnAgree}{\ensuremath{0.77}}
+\newcommand{\AllCommonMode}{\ensuremath{0.92}}
+\newcommand{\AllNoiseRatio}{\ensuremath{19}}
+\newcommand{\AllN}{\ensuremath{320}}
+\newcommand{\TOfficial}{\ensuremath{68.0}}
+\newcommand{\TFinalEight}{\ensuremath{12.9}}
+\newcommand{\TFinalSixteen}{\ensuremath{25.8}}
+\newcommand{\SpeedEight}{\ensuremath{5.3}}
+\newcommand{\SpeedSixteen}{\ensuremath{2.6}}
+\newcommand{\SpeedEightUnmod}{\ensuremath{7.0}}
+\newcommand{\TActionShare}{\ensuremath{7.7}}
+\newcommand{\TPlanShare}{\ensuremath{5.2}}
+\newcommand{\TFinalEightSd}{\ensuremath{0.03}}
+\newcommand{\TOfficialSd}{\ensuremath{0.09}}
+\newcommand{\GpuHoursConf}{\ensuremath{14}}
+\newcommand{\PsOff}{\ensuremath{0.72}}
+\newcommand{\PsOffCI}{\ensuremath{[0.64, 0.80]}}
+\newcommand{\PsCrnS}{\ensuremath{0.91}}
+\newcommand{\PsCrnSCI}{\ensuremath{[0.86, 0.95]}}
+\newcommand{\PsFinalEight}{\ensuremath{0.85}}
+\newcommand{\PsFinalEightCI}{\ensuremath{[0.78, 0.91]}}
+\newcommand{\PsFinalSixteen}{\ensuremath{0.90}}
+\newcommand{\PsFinalSixteenCI}{\ensuremath{[0.83, 0.95]}}
+\newcommand{\PsOffOne}{\ensuremath{0.59}}
+\newcommand{\PsFinalMinusOff}{\ensuremath{+0.13}}
+\newcommand{\PsFinalMinusOffCI}{\ensuremath{[+0.03, +0.23]}}
+\newcommand{\PsSixteenMinusOff}{\ensuremath{+0.17}}
+\newcommand{\PsSixteenMinusOffCI}{\ensuremath{[+0.09, +0.27]}}
+\newcommand{\GainSixteenOverEight}{\ensuremath{+0.09}}
+\newcommand{\GainSixteenOverEightCI}{\ensuremath{[+0.05, +0.14]}}
+\newcommand{\SixteenBetter}{\ensuremath{38}}
+\newcommand{\SixteenWorse}{\ensuremath{8}}
+\newcommand{\SixteenSame}{\ensuremath{54}}
+\newcommand{\SixteenSignP}{\ensuremath{9\times10^{-6}}}
+\newcommand{\CanonInvariant}{\ensuremath{100\%}}
+\newcommand{\OfficialSelfAgreeConf}{\ensuremath{0.24}}
+\newcommand{\NConfStates}{\ensuremath{100}}
+\newcommand{\TaskOffLo}{\ensuremath{0.42}}
+\newcommand{\TaskOffHi}{\ensuremath{0.73}}
+\newcommand{\TaskCrnLo}{\ensuremath{0.90}}
+\newcommand{\TaskCrnHi}{\ensuremath{0.97}}
+\newcommand{\FutShareLo}{\ensuremath{61}}
+\newcommand{\FutShareHi}{\ensuremath{73\%}}
+\newcommand{\FutShareMedLo}{\ensuremath{70}}
+\newcommand{\FutShareMedHi}{\ensuremath{72\%}}
+\newcommand{\IstarCrnLo}{\ensuremath{0.6}}
+\newcommand{\IstarCrnHi}{\ensuremath{0.8}}
+\newcommand{\IstarOffLo}{\ensuremath{1.7}}
+\newcommand{\IstarOffHi}{\ensuremath{2.5}}
+\newcommand{\NmConfCorr}{\ensuremath{0.992}}
+\newcommand{\NmConfCrnMae}{\ensuremath{0.014}}
+\newcommand{\NmConfOffMae}{\ensuremath{0.028}}
+\newcommand{\NmConfN}{\ensuremath{435}}
+\newcommand{\RcCommonMode}{\ensuremath{96.7\%}}
+\newcommand{\RcAgreeInd}{\ensuremath{0.29}}
+\newcommand{\RcAgreeCrn}{\ensuremath{0.60}}
+\newcommand{\RcNoiseRatio}{\ensuremath{30}}
+\newcommand{\RcSuccInd}{\ensuremath{0.33}}
+\newcommand{\RcSuccCrn}{\ensuremath{0.32}}
+\newcommand{\RcSuccRand}{\ensuremath{0.40}}
+\newcommand{\RcNMixed}{\ensuremath{11}}
+\newcommand{\RcN}{\ensuremath{42}}
+\newcommand{\ReproStates}{\ensuremath{100}}
+\newcommand{\ReproRate}{\ensuremath{100\%}}
+\newcommand{\ShareEffect}{\ensuremath{-0.004}}
+\newcommand{\ShareEffectCI}{\ensuremath{[-0.024, +0.016]}}
+\newcommand{\ShareSameS}{\ensuremath{0.70}}
+\newcommand{\ShareSameA}{\ensuremath{0.78}}
+\newcommand{\ShareChangeLo}{\ensuremath{22}}
+\newcommand{\ShareChangeHi}{\ensuremath{30\%}}
+\newcommand{\AMinusS}{\ensuremath{-0.012}}
+\newcommand{\AMinusSCI}{\ensuremath{[-0.047, +0.022]}}
+\newcommand{\EteOff}{\ensuremath{0.65}}
+\newcommand{\EteOffCI}{\ensuremath{[0.58, 0.73]}}
+\newcommand{\EteLock}{\ensuremath{0.89}}
+\newcommand{\EteLockCI}{\ensuremath{[0.85, 0.93]}}
+\newcommand{\EteDiff}{\ensuremath{+0.23}}
+\newcommand{\EteDiffCI}{\ensuremath{[+0.16, +0.32]}}
+\newcommand{\CapAcrnZero}{\ensuremath{0.85}}
+\newcommand{\CapAcrnOne}{\ensuremath{0.93}}
+\newcommand{\GemmPeak}{\ensuremath{71.1}}
+\newcommand{\FwdTflop}{\ensuremath{8.53}}
+\newcommand{\TputOne}{\ensuremath{53.9}}
+\newcommand{\UtilOne}{\ensuremath{76\%}}
+\newcommand{\MsOne}{\ensuremath{158}}
+\newcommand{\TputEight}{\ensuremath{61.5}}
+\newcommand{\UtilEight}{\ensuremath{87\%}}
+\newcommand{\MsEight}{\ensuremath{139}}
+\newcommand{\TputSixteen}{\ensuremath{62.9}}
+\newcommand{\UtilSixteen}{\ensuremath{88\%}}
+\newcommand{\MsSixteen}{\ensuremath{136}}
+\newcommand{\ActFlopSerial}{\ensuremath{693}}
+\newcommand{\ActFlopShare}{\ensuremath{425}}
+\newcommand{\ActFlopCut}{\ensuremath{39\%}}
+\newcommand{\ActTimeSerial}{\ensuremath{13.1}}
+\newcommand{\ActTimeShare}{\ensuremath{7.7}}
+\newcommand{\ActTimeCut}{\ensuremath{41\%}}
+\newcommand{\ActTputSerial}{\ensuremath{53.1}}
+\newcommand{\ActTputShare}{\ensuremath{55.3}}
+\newcommand{\FutFlopCut}{\ensuremath{39\%}}
+\newcommand{\FutTimeCut}{\ensuremath{33\%}}
+\newcommand{\DetFixed}{\ensuremath{12.85}}
+\newcommand{\DetBench}{\ensuremath{12.83}}
+\newcommand{\DetOverhead}{\ensuremath{+0.2\%}}
+\newcommand{\FlipN}{\ensuremath{100}}
+\newcommand{\FlipOne}{\ensuremath{19\%}}
+\newcommand{\FlipCapOne}{\ensuremath{0.91}}
+\newcommand{\FlipPertOne}{\ensuremath{4.76}}
+\newcommand{\FlipTwo}{\ensuremath{21\%}}
+\newcommand{\FlipCapTwo}{\ensuremath{0.93}}
+\newcommand{\FlipPertTwo}{\ensuremath{5.09}}
+\newcommand{\FlipFour}{\ensuremath{26\%}}
+\newcommand{\FlipCapFour}{\ensuremath{0.90}}
+\newcommand{\FlipPertFour}{\ensuremath{5.04}}
+\newcommand{\FlipSixteen}{\ensuremath{24\%}}
+\newcommand{\FlipCapSixteen}{\ensuremath{0.91}}
+\newcommand{\FlipPertSixteen}{\ensuremath{7.67}}
+\newcommand{\FlipCapEight}{\ensuremath{0.90}}
+\newcommand{\ReseedFlip}{\ensuremath{27\%}}
+\newcommand{\FlipPertLo}{\ensuremath{4.8}}
+\newcommand{\FlipPertHi}{\ensuremath{7.7}}
+\newcommand{\ReseedDiffRms}{\ensuremath{5.5}}
+\newcommand{\FlipCapLo}{\ensuremath{0.90}}
+\newcommand{\FlipCapHi}{\ensuremath{0.93}}
+\newcommand{\EstNoiseSd}{\ensuremath{3.89}}
+\newcommand{\FlipMaxRate}{\ensuremath{26\%}}
+\newcommand{\FlipMinRate}{\ensuremath{19}}
+\newcommand{\FlipGap}{\ensuremath{0.27}}
+\newcommand{\TabFactRows}{Official $3\times5$ & per candidate & 13.0 & 55.0 & 68.0 & 1.00$\times$ & 10.8 \\ Official $3\times5$ & shared & 7.7 & 51.7 & 59.4 & 1.15$\times$ & 10.9 \\ CRN $2\times1$ & per candidate & 13.0 & 6.7 & 19.6 & 3.46$\times$ & 8.8 \\ \textbf{\sys} & \textbf{shared} & 7.7 & 5.2 & 12.9 & 5.29$\times$ & 8.9 \\}
+\newcommand{\FactShareOnly}{\ensuremath{1.15}}
+\newcommand{\FactCrnOnly}{\ensuremath{3.46}}
+\newcommand{\FactBoth}{\ensuremath{5.29}}
+\newcommand{\FactShareAfterCrn}{\ensuremath{1.53}}
+\newcommand{\FactMemLock}{\ensuremath{8.9}}
+\newcommand{\FactMemOff}{\ensuremath{10.8}}
+\newcommand{\FactN}{\ensuremath{10}}
+\newcommand{\BatchGain}{\ensuremath{1.17}}
+\newcommand{\PadCost}{\ensuremath{3.7}}
+\newcommand{\ActBatchGain}{\ensuremath{1.15}}
+\newcommand{\ActShareGain}{\ensuremath{1.48}}
+\newcommand{\ActTimeBatched}{\ensuremath{11.3}}
+\newcommand{\ActTimeBatchedFive}{\ensuremath{5.8}}
+\newcommand{\FactActShare}{\ensuremath{66\%}}
+\newcommand{\BwGemmPeak}{\ensuremath{234}}
+\newcommand{\BwTputOne}{\ensuremath{133}}
+\newcommand{\BwUtilOne}{\ensuremath{57\%}}
+\newcommand{\BwMsOne}{\ensuremath{64}}
+\newcommand{\BwTputEight}{\ensuremath{176}}
+\newcommand{\BwUtilEight}{\ensuremath{75\%}}
+\newcommand{\BwMsEight}{\ensuremath{48}}
+\newcommand{\BwTputSixteen}{\ensuremath{181}}
+\newcommand{\BwUtilSixteen}{\ensuremath{77\%}}
+\newcommand{\BwMsSixteen}{\ensuremath{47}}
+\newcommand{\BwBatchGain}{\ensuremath{1.37}}
+\newcommand{\BwActTimeCut}{\ensuremath{45\%}}
+\newcommand{\BwActUtil}{\ensuremath{59\%}}
+\newcommand{\BwFutTimeCut}{\ensuremath{26\%}}
+\newcommand{\BwGemmRatio}{\ensuremath{3.3}}
+\newcommand{\BwActBatchGain}{\ensuremath{1.19}}
+\newcommand{\BwActShareGain}{\ensuremath{1.43}}
+\newcommand{\BwFactShareOnly}{\ensuremath{1.15}}
+\newcommand{\BwFactCrnOnly}{\ensuremath{3.41}}
+\newcommand{\BwFactBoth}{\ensuremath{5.19}}
+\newcommand{\BwFactShareAfterCrn}{\ensuremath{1.52}}
+\newcommand{\BwFactTotal}{\ensuremath{4.68}}
+\newcommand{\BwFactActShare}{\ensuremath{67\%}}
+\newcommand{\BwHwGainLock}{\ensuremath{2.75}}
+\newcommand{\BwHwGainOff}{\ensuremath{2.80}}
+\newcommand{\BwTUnmod}{\ensuremath{32.4}}
+\newcommand{\BwScaleTFour}{\ensuremath{2.7}}
+\newcommand{\BwScaleTEight}{\ensuremath{4.7}}
+\newcommand{\BwScaleTSixteen}{\ensuremath{9.4}}
+\newcommand{\BwScaleTThirtyTwo}{\ensuremath{18.7}}
+\newcommand{\BwScaleSpeedLo}{\ensuremath{4.5}}
+\newcommand{\BwScaleSpeedHi}{\ensuremath{5.2}}
+\newcommand{\BwScaleSpeedFourMed}{\ensuremath{4.5}}
+\newcommand{\BwScaleTFourMed}{\ensuremath{2.7}}
+\newcommand{\BwScaleTEightMed}{\ensuremath{4.7}}
+\newcommand{\BwScaleFirstT}{\ensuremath{2.7}}
+\newcommand{\BwScaleMem}{\ensuremath{9.2}}
+\newcommand{\BwScaleThruLock}{\ensuremath{1.7}}
+\newcommand{\BwScaleThruOff}{\ensuremath{0.33}}
+\newcommand{\BwScaleMemLo}{\ensuremath{8.8}}
+\newcommand{\BwScaleMemOffHi}{\ensuremath{11.0}}
+\newcommand{\BwCudnnDistinct}{\ensuremath{4}}
+\newcommand{\BwCudnnFixedDistinct}{\ensuremath{1}}
+\newcommand{\BwGpuHoursConf}{\ensuremath{5}}
+\newcommand{\BwTOfficial}{\ensuremath{24.3}}
+\newcommand{\BwTFinalEight}{\ensuremath{4.68}}
+\newcommand{\BwTFinalSixteen}{\ensuremath{9.4}}
+\newcommand{\BwSpeedEight}{\ensuremath{5.2}}
+\newcommand{\BwNStates}{\ensuremath{100}}
+\newcommand{\BwReproRate}{\ensuremath{100\%}}
+\newcommand{\BwShareEffect}{\ensuremath{-0.002}}
+\newcommand{\BwShareEffectCI}{\ensuremath{[-0.021, +0.017]}}
+\newcommand{\BwShareChangeLo}{\ensuremath{27}}
+\newcommand{\BwShareChangeHi}{\ensuremath{29\%}}
+\newcommand{\BwEteOff}{\ensuremath{0.64}}
+\newcommand{\BwEteLock}{\ensuremath{0.91}}
+\newcommand{\BwEteDiff}{\ensuremath{+0.27}}
+\newcommand{\BwEteDiffCI}{\ensuremath{[+0.20, +0.35]}}
+\newcommand{\BwFlipMinRate}{\ensuremath{24}}
+\newcommand{\BwFlipMaxRate}{\ensuremath{33\%}}
+\newcommand{\BwReseedFlip}{\ensuremath{34\%}}
+\newcommand{\HpGemmPeak}{\ensuremath{774}}
+\newcommand{\HpTputOne}{\ensuremath{163}}
+\newcommand{\HpUtilOne}{\ensuremath{21\%}}
+\newcommand{\HpMsOne}{\ensuremath{52}}
+\newcommand{\HpTputEight}{\ensuremath{388}}
+\newcommand{\HpUtilEight}{\ensuremath{50\%}}
+\newcommand{\HpMsEight}{\ensuremath{22}}
+\newcommand{\HpTputSixteen}{\ensuremath{394}}
+\newcommand{\HpUtilSixteen}{\ensuremath{51\%}}
+\newcommand{\HpMsSixteen}{\ensuremath{22}}
+\newcommand{\HpBatchGain}{\ensuremath{2.41}}
+\newcommand{\HpActTimeCut}{\ensuremath{69\%}}
+\newcommand{\HpActUtil}{\ensuremath{22\%}}
+\newcommand{\HpFutTimeCut}{\ensuremath{22\%}}
+\newcommand{\HpGemmRatio}{\ensuremath{10.9}}
+\newcommand{\HpActBatchGain}{\ensuremath{2.33}}
+\newcommand{\HpActShareGain}{\ensuremath{1.33}}
+\newcommand{\HpFactShareOnly}{\ensuremath{1.37}}
+\newcommand{\HpFactCrnOnly}{\ensuremath{2.39}}
+\newcommand{\HpFactBoth}{\ensuremath{5.79}}
+\newcommand{\HpFactShareAfterCrn}{\ensuremath{2.42}}
+\newcommand{\HpFactTotal}{\ensuremath{2.12}}
+\newcommand{\HpFactActShare}{\ensuremath{80\%}}
+\newcommand{\HpHwGainLock}{\ensuremath{6.07}}
+\newcommand{\HpHwGainOff}{\ensuremath{5.54}}
+\newcommand{\HpTUnmod}{\ensuremath{28.1}}
+\newcommand{\HpScaleTFour}{\ensuremath{1.8}}
+\newcommand{\HpScaleTEight}{\ensuremath{2.1}}
+\newcommand{\HpScaleTSixteen}{\ensuremath{4.3}}
+\newcommand{\HpScaleTThirtyTwo}{\ensuremath{8.5}}
+\newcommand{\HpScaleSpeedLo}{\ensuremath{3.5}}
+\newcommand{\HpScaleSpeedHi}{\ensuremath{5.7}}
+\newcommand{\HpScaleSpeedFourMed}{\ensuremath{3.8}}
+\newcommand{\HpScaleTFourMed}{\ensuremath{1.6}}
+\newcommand{\HpScaleTEightMed}{\ensuremath{2.1}}
+\newcommand{\HpScaleFirstT}{\ensuremath{3.4}}
+\newcommand{\HpScaleMem}{\ensuremath{9.2}}
+\newcommand{\HpScaleThruLock}{\ensuremath{3.8}}
+\newcommand{\HpScaleThruOff}{\ensuremath{0.66}}
+\newcommand{\HpScaleMemLo}{\ensuremath{8.8}}
+\newcommand{\HpScaleMemOffHi}{\ensuremath{11.0}}
+\newcommand{\HpCudnnDistinct}{\ensuremath{2}}
+\newcommand{\HpCudnnFixedDistinct}{\ensuremath{1}}
+\newcommand{\HpGpuHoursConf}{\ensuremath{2}}
+\newcommand{\HpTOfficial}{\ensuremath{12.1}}
+\newcommand{\HpTFinalEight}{\ensuremath{2.36}}
+\newcommand{\HpTFinalSixteen}{\ensuremath{4.7}}
+\newcommand{\HpSpeedEight}{\ensuremath{5.1}}
+\newcommand{\HpNStates}{\ensuremath{100}}
+\newcommand{\HpReproRate}{\ensuremath{100\%}}
+\newcommand{\HpShareEffect}{\ensuremath{-0.040}}
+\newcommand{\HpShareEffectCI}{\ensuremath{[-0.070, -0.015]}}
+\newcommand{\HpShareChangeLo}{\ensuremath{21}}
+\newcommand{\HpShareChangeHi}{\ensuremath{22\%}}
+\newcommand{\HpEteOff}{\ensuremath{0.64}}
+\newcommand{\HpEteLock}{\ensuremath{0.92}}
+\newcommand{\HpEteDiff}{\ensuremath{+0.28}}
+\newcommand{\HpEteDiffCI}{\ensuremath{[+0.21, +0.34]}}
+\newcommand{\HpFlipMinRate}{\ensuremath{0}}
+\newcommand{\HpFlipMaxRate}{\ensuremath{0\%}}
+\newcommand{\HpReseedFlip}{\ensuremath{30\%}}
+\newcommand{\HpBusyLo}{\ensuremath{40\%}}
+\newcommand{\HpBusyOne}{\ensuremath{45\%}}
+\newcommand{\HpGemmFrac}{\ensuremath{48\%}}
+\newcommand{\HpKGemmOne}{\ensuremath{666}}
+\newcommand{\HpKGemmEight}{\ensuremath{774}}
+\newcommand{\HpKGemmSixteen}{\ensuremath{756}}
+\newcommand{\HpKGemmShare}{\ensuremath{755}}
+\newcommand{\HpKernelsShare}{\ensuremath{2.0}}
+\newcommand{\HpGapOne}{\ensuremath{16}}
+\newcommand{\HpBusyEight}{\ensuremath{85\%}}
+\newcommand{\HpGemmFracEight}{\ensuremath{50\%}}
+\newcommand{\HpNormFracEight}{\ensuremath{34\%}}
+\newcommand{\TabFactGpuRows}{Official $3\times5$ & own & 68.0 & 1.00 & 24.3 & 1.00 & 12.3 & 1.00 \\ Official $3\times5$ & shared & 59.4 & 1.15 & 21.2 & 1.15 & 9.0 & 1.37 \\ CRN $2\times1$ & own & 19.6 & 3.46 & 7.1 & 3.41 & 5.1 & 2.39 \\ \textbf{\sys} & \textbf{shared} & 12.9 & 5.29 & 4.7 & 5.19 & 2.1 & 5.79 \\}
+\newcommand{\FactBothLo}{\ensuremath{5.2}}
+\newcommand{\FactBothHi}{\ensuremath{5.8}}
+\newcommand{\SpeedAllLo}{\ensuremath{5.1}}
+\newcommand{\SpeedAllHi}{\ensuremath{5.8}}
+\newcommand{\FactVsSharedLo}{\ensuremath{4.2}}
+\newcommand{\FactVsSharedHi}{\ensuremath{4.6}}
+\newcommand{\AgreeOff}{\ensuremath{46\%}}
+\newcommand{\AgreeCrn}{\ensuremath{68\%}}
+\newcommand{\AgreeFinal}{\ensuremath{70\%}}
+\newcommand{\AgreeDiff}{\ensuremath{+0.22}}
+\newcommand{\AgreeDiffCI}{\ensuremath{[+0.11, +0.34]}}
+\newcommand{\RegretRatio}{\ensuremath{27\%}}
+\newcommand{\RegretRatioCI}{\ensuremath{[11, 49]\%}}
+\newcommand{\BwAgreeOff}{\ensuremath{47\%}}
+\newcommand{\BwAgreeCrn}{\ensuremath{75\%}}
+\newcommand{\BwAgreeFinal}{\ensuremath{71\%}}
+\newcommand{\BwAgreeDiff}{\ensuremath{+0.28}}
+\newcommand{\BwAgreeDiffCI}{\ensuremath{[+0.17, +0.39]}}
+\newcommand{\BwRegretRatio}{\ensuremath{31\%}}
+\newcommand{\BwRegretRatioCI}{\ensuremath{[16, 48]\%}}
+\newcommand{\HpAgreeOff}{\ensuremath{45\%}}
+\newcommand{\HpAgreeCrn}{\ensuremath{77\%}}
+\newcommand{\HpAgreeFinal}{\ensuremath{77\%}}
+\newcommand{\HpAgreeDiff}{\ensuremath{+0.32}}
+\newcommand{\HpAgreeDiffCI}{\ensuremath{[+0.20, +0.43]}}
+\newcommand{\HpRegretRatio}{\ensuremath{26\%}}
+\newcommand{\HpRegretRatioCI}{\ensuremath{[13, 48]\%}}
+\newcommand{\AgreeOffLo}{\ensuremath{45}}
+\newcommand{\AgreeOffHi}{\ensuremath{47\%}}
+\newcommand{\AgreeCrnLo}{\ensuremath{68}}
+\newcommand{\AgreeCrnHi}{\ensuremath{77\%}}
+\newcommand{\RegretRatioLo}{\ensuremath{26}}
+\newcommand{\RegretRatioHi}{\ensuremath{31\%}}
+\newcommand{\FlipGpuLo}{\ensuremath{19}}
+\newcommand{\FlipGpuHi}{\ensuremath{33\%}}
+\newcommand{\PssN}{\ensuremath{100}}
+\newcommand{\PssReps}{\ensuremath{3}}
+\newcommand{\PssAgreeOff}{\ensuremath{47\%}}
+\newcommand{\PssCapOff}{\ensuremath{0.684}}
+\newcommand{\PssAgreeCrn}{\ensuremath{75\%}}
+\newcommand{\PssCapCrn}{\ensuremath{0.899}}
+\newcommand{\PssAgreeFinal}{\ensuremath{69\%}}
+\newcommand{\PssCapFinal}{\ensuremath{0.903}}
+\newcommand{\PssAgreeDiff}{\ensuremath{+0.28}}
+\newcommand{\PssAgreeDiffCI}{\ensuremath{[+0.22, +0.34]}}
+\newcommand{\PssCapDiff}{\ensuremath{+0.215}}
+\newcommand{\PssCapDiffCI}{\ensuremath{[+0.162, +0.272]}}
+\newcommand{\PssRegretRatio}{\ensuremath{34\%}}
+\newcommand{\PssRegretRatioCI}{\ensuremath{[15, 72]\%}}
+\newcommand{\PssAgreeDiffRepLo}{\ensuremath{+0.26}}
+\newcommand{\PssAgreeDiffRepHi}{\ensuremath{+0.31}}
+\newcommand{\PssDropped}{\ensuremath{069}}
+\newcommand{\PssRegretRatioDrop}{\ensuremath{21\%}}
+\newcommand{\PssRegretRatioDropCI}{\ensuremath{[13, 33]\%}}
+\newcommand{\IidN}{\ensuremath{100}}
+\newcommand{\IidBias}{\ensuremath{+0.52}}
+\newcommand{\IidBiasCI}{\ensuremath{[-0.66, +1.56]}}
+\newcommand{\IidSpread}{\ensuremath{13.3}}
+\newcommand{\IidBiasTypes}{\ensuremath{13}}
+\newcommand{\IidBiasT}{\ensuremath{+0.28}}
+\newcommand{\IidBiasSeedCI}{\ensuremath{[-3.7, +4.8]}}
+\newcommand{\IidRelStd}{\ensuremath{0.79}}
+\newcommand{\IidCrnRelStd}{\ensuremath{0.98}}
+\newcommand{\RefCurCapOff}{\ensuremath{0.65}}
+\newcommand{\RefCurCapCrn}{\ensuremath{0.92}}
+\newcommand{\RefCurCapEns}{\ensuremath{0.71}}
+\newcommand{\RefCurCrnMinusOff}{\ensuremath{+0.28}}
+\newcommand{\RefCurCrnMinusOffCI}{\ensuremath{[+0.21, +0.34]}}
+\newcommand{\RefCurEnsMinusCrn}{\ensuremath{-0.21}}
+\newcommand{\RefCurEnsMinusCrnCI}{\ensuremath{[-0.28, -0.16]}}
+\newcommand{\RefIndCapOff}{\ensuremath{0.60}}
+\newcommand{\RefIndCapCrn}{\ensuremath{0.79}}
+\newcommand{\RefIndCapEns}{\ensuremath{0.58}}
+\newcommand{\RefIndCrnMinusOff}{\ensuremath{+0.20}}
+\newcommand{\RefIndCrnMinusOffCI}{\ensuremath{[+0.13, +0.27]}}
+\newcommand{\RefIndEnsMinusCrn}{\ensuremath{-0.22}}
+\newcommand{\RefIndEnsMinusCrnCI}{\ensuremath{[-0.30, -0.13]}}
+\newcommand{\RefMixCapOff}{\ensuremath{0.64}}
+\newcommand{\RefMixCapCrn}{\ensuremath{0.91}}
+\newcommand{\RefMixCapEns}{\ensuremath{0.69}}
+\newcommand{\RefMixCrnMinusOff}{\ensuremath{+0.26}}
+\newcommand{\RefMixCrnMinusOffCI}{\ensuremath{[+0.20, +0.33]}}
+\newcommand{\RefMixEnsMinusCrn}{\ensuremath{-0.21}}
+\newcommand{\RefMixEnsMinusCrnCI}{\ensuremath{[-0.28, -0.16]}}
+\newcommand{\IidEquivFrac}{\ensuremath{56\%}}
+\newcommand{\IidEquivDiff}{\ensuremath{+0.13}}
+\newcommand{\IidEquivDiffCI}{\ensuremath{[+0.09, +0.18]}}
+\newcommand{\LatN}{\ensuremath{10}}
+\newcommand{\LatReps}{\ensuremath{5}}
+\newcommand{\LatUnmod}{\ensuremath{90.6}}
+\newcommand{\LatBatched}{\ensuremath{68.1}}
+\newcommand{\LatBatchedPlan}{\ensuremath{55.0}}
+\newcommand{\LatCrn}{\ensuremath{19.6}}
+\newcommand{\LatCrnPlan}{\ensuremath{6.6}}
+\newcommand{\LatSpeedCrn}{\ensuremath{3.5}}
+\newcommand{\LatActBatchGain}{\ensuremath{1.14}}
+\newcommand{\LatShareAct}{\ensuremath{7.7}}
+\newcommand{\LatFinal}{\ensuremath{12.9}}
+\newcommand{\LatFinalAct}{\ensuremath{7.7}}
+\newcommand{\LatFinalActFrac}{\ensuremath{60\%}}
+\newcommand{\LatSpeedFinal}{\ensuremath{5.3}}
+\newcommand{\LatSpeedFinalUnmod}{\ensuremath{7.0}}
+\newcommand{\LatSixteen}{\ensuremath{25.8}}
+\newcommand{\LatSpeedSixteen}{\ensuremath{2.6}}
+\newcommand{\LatMaxSd}{\ensuremath{0.03}}
+\newcommand{\BwReviewCoupling}{\ensuremath{+0.21}}
+\newcommand{\BwReviewCouplingCI}{\ensuremath{[+0.07, +0.39]}}
+\newcommand{\BwReviewMars}{\ensuremath{+0.04}}
+\newcommand{\BwReviewMarsCI}{\ensuremath{[+0.00, +0.12]}}
+\newcommand{\BwThreeMinusTwo}{\ensuremath{+0.003}}
+\newcommand{\BwThreeMinusTwoCI}{\ensuremath{[-0.03, +0.03]}}
+\newcommand{\BwThreeSlower}{\ensuremath{7\%}}
+\newcommand{\HpReviewCoupling}{\ensuremath{+0.26}}
+\newcommand{\HpReviewCouplingCI}{\ensuremath{[+0.07, +0.47]}}
+\newcommand{\HpReviewMars}{\ensuremath{-0.06}}
+\newcommand{\HpReviewMarsCI}{\ensuremath{[-0.19, +0.03]}}
+\newcommand{\HpThreeMinusTwo}{\ensuremath{-0.001}}
+\newcommand{\HpThreeMinusTwoCI}{\ensuremath{[-0.03, +0.03]}}
+\newcommand{\HpThreeSlower}{\ensuremath{9\%}}
+\newcommand{\HpFutShareSave}{\ensuremath{0.16}}
+\newcommand{\HpSessionLock}{\ensuremath{10\%}}
+\newcommand{\HpSessionOff}{\ensuremath{2\%}}
+\newcommand{\RefRowLo}{\ensuremath{11}}
+\newcommand{\RefRowHi}{\ensuremath{14}}
+\newcommand{\RefRowN}{\ensuremath{100}}
+\newcommand{\SmN}{\ensuremath{100}}
+\newcommand{\SmFull}{\ensuremath{82}}
+\newcommand{\SmFreshSame}{\ensuremath{100}}
+\newcommand{\SmTeamSame}{\ensuremath{100}}
+\newcommand{\SmOtherFlip}{\ensuremath{0\%}}
+\newcommand{\SmHalf}{\ensuremath{40}}
+\newcommand{\SmHalfChanged}{\ensuremath{49}}
+\newcommand{\SmHalfFlip}{\ensuremath{49\%}}
+\newcommand{\SmHalfActSame}{\ensuremath{0}}
+\newcommand{\SmQuarter}{\ensuremath{20}}
+\newcommand{\SmQuarterChanged}{\ensuremath{36}}
+\newcommand{\SmQuarterFlip}{\ensuremath{36\%}}
+\newcommand{\SmQuarterActSame}{\ensuremath{0}}
+\newcommand{\SmActDiffLo}{\ensuremath{5}}
+\newcommand{\SmActDiffHi}{\ensuremath{12}}
+\newcommand{\SmRmsChange}{\ensuremath{2.4}}
+\newcommand{\SmSpread}{\ensuremath{3.7}}
+\newcommand{\XmN}{\ensuremath{10}}
+\newcommand{\XmSame}{\ensuremath{10}}
+\newcommand{\RowLinears}{\ensuremath{144}}
+\newcommand{\RowFwdCost}{\ensuremath{1.6\%}}
+\newcommand{\RowStates}{\ensuremath{100}}
+\newcommand{\RowSame}{\ensuremath{100}}
+\newcommand{\RowBaseFlips}{\ensuremath{19}}
+\newcommand{\RowCost}{\ensuremath{0.9\%}}

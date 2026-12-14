@@ -1,0 +1,30 @@
+{
+  "env": {
+    "time": "2026-12-01 08:14:44 +0800",
+    "python": "3.10.18",
+    "torch": "2.7.0+cu128",
+    "torch_cuda": "12.8",
+    "cudnn": 90701,
+    "device": "NVIDIA GeForce RTX 3090",
+    "capability": "8.6",
+    "upstream_commit": "18a2accadf4e7a3531e56754102af5a24d2316da",
+    "upstream_commit_expected": "18a2accadf4e7a3531e56754102af5a24d2316da",
+    "gpu_snapshot": "NVIDIA GeForce RTX 3090, 595.99.02, 8639 MiB, 24576 MiB, 77 %, 66, 148.88 W, 390.00 W, 1920 MHz, 2130 MHz, 9501 MHz"
+  },
+  "cudnn_after_load": {
+    "benchmark": true,
+    "deterministic": false
+  },
+  "args": {
+    "run": "local3090",
+    "limit": 0,
+    "analyze": false
+  },
+  "patterns": [
+    "t_embedder\\.1\\.linear_[12]$",
+    "adaln_modulation(_\\w+)?\\.1$",
+    "cross_attn\\.[kv]_proj$",
+    "final_layer\\.linear$"
+  ],
+  "sm_count": 82
+}

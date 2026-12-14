@@ -1,0 +1,19 @@
+{
+  "n_states": 100,
+  "rowwise_all_chunks_identical": 100,
+  "rowwise_equals_base_chunk1": 100,
+  "rowwise_decision_flips": {
+    "1": 0,
+    "2": 0,
+    "4": 0,
+    "8": 0,
+    "16": 0
+  },
+  "base_flips_chunk1_vs_8": 19,
+  "base_scores_differ_chunk1_vs_8": 99,
+  "t_members_chunk8_median_s": {
+    "base": 6.749678111518733,
+    "rowwise": 6.807028966490179
+  },
+  "overhead_median": 0.008619871418148128
+}

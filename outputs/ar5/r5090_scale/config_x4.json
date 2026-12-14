@@ -1,0 +1,10 @@
+{
+  "args": {
+    "run": "r5090_scale",
+    "n_obs": 140,
+    "start": 40,
+    "sets": "iid0,iid1,iid2",
+    "add": true,
+    "cudnn_fixed": true
+  }
+}

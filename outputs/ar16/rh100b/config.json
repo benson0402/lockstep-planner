@@ -1,0 +1,8 @@
+{
+  "run": "rh100b",
+  "reference_run": "rh100b_scale",
+  "start": 40,
+  "n_states": 10,
+  "repeats": 2,
+  "suite": "all"
+}

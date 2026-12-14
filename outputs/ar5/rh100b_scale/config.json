@@ -1,0 +1,9 @@
+{
+  "args": {
+    "run": "rh100b_scale",
+    "n_obs": 140,
+    "start": 40,
+    "pool_sets": "off0,off1,crn0,crn1,crn2,s1crn0",
+    "eval_set": "crn8"
+  }
+}

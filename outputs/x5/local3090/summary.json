@@ -1,0 +1,82 @@
+{
+  "ref": "full_a",
+  "n_states": 100,
+  "configs": {
+    "full_a": {
+      "sm_count": 82,
+      "mps": null,
+      "n": 100,
+      "actions_identical": 100,
+      "scores_identical": 100,
+      "decisions_changed": 0,
+      "max_rel_score_diff": 0.0,
+      "action_max_abs_diff": {
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "rel_score_rms_change_median": 0.0,
+      "candidate_score_sd_median": 0.00037196877150235823,
+      "argmax_equals_team_3090": 100,
+      "n_team": 100,
+      "t_decision_median_s": 12.898739011026919
+    },
+    "full_b": {
+      "sm_count": 82,
+      "mps": null,
+      "n": 100,
+      "actions_identical": 100,
+      "scores_identical": 100,
+      "decisions_changed": 0,
+      "max_rel_score_diff": 0.0,
+      "action_max_abs_diff": {
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0
+      },
+      "rel_score_rms_change_median": 0.0,
+      "candidate_score_sd_median": 0.00037196877150235823,
+      "argmax_equals_team_3090": 100,
+      "n_team": 100,
+      "t_decision_median_s": 12.989488196006278
+    },
+    "mps25": {
+      "sm_count": 20,
+      "mps": "25",
+      "n": 100,
+      "actions_identical": 0,
+      "scores_identical": 1,
+      "decisions_changed": 36,
+      "max_rel_score_diff": 0.016727780923247337,
+      "action_max_abs_diff": {
+        "min": 0.005356816574931145,
+        "median": 0.006682174513116479,
+        "max": 0.011661708354949951
+      },
+      "rel_score_rms_change_median": 0.0002601772416359859,
+      "candidate_score_sd_median": 0.00037196877150235823,
+      "argmax_equals_team_3090": 64,
+      "n_team": 100,
+      "t_decision_median_s": 43.9925635214895
+    },
+    "mps50": {
+      "sm_count": 40,
+      "mps": "50",
+      "n": 100,
+      "actions_identical": 0,
+      "scores_identical": 1,
+      "decisions_changed": 49,
+      "max_rel_score_diff": 0.04232657700777054,
+      "action_max_abs_diff": {
+        "min": 0.005351726431399584,
+        "median": 0.006622800137847662,
+        "max": 0.009018540382385254
+      },
+      "rel_score_rms_change_median": 0.0002406191930251934,
+      "candidate_score_sd_median": 0.00037196877150235823,
+      "argmax_equals_team_3090": 51,
+      "n_team": 100,
+      "t_decision_median_s": 22.803403969533974
+    }
+  }
+}

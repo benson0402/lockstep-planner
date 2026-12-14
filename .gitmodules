@@ -1,0 +1,8 @@
+[submodule "third_party/cosmos-policy"]
+	path = third_party/cosmos-policy
+	url = https://github.com/NVlabs/cosmos-policy.git
+	ignore = untracked
+[submodule "third_party/robocasa-cosmos-policy"]
+	path = third_party/robocasa-cosmos-policy
+	url = https://github.com/moojink/robocasa-cosmos-policy.git
+	ignore = untracked

@@ -1,0 +1,67 @@
+{
+  "gemm_bf16_tflops": 71.06393018577288,
+  "planning": {
+    "1": {
+      "future_flops_per_row": 8534806626304.0,
+      "value_flops_per_row": 8534806626304.0,
+      "future_s_per_row": 0.15767059894278646,
+      "value_s_per_row": 0.1584068820811808,
+      "future_tflops": 54.130615875956714,
+      "value_tflops": 53.879014056536114
+    },
+    "2": {
+      "future_flops_per_row": 8534806626304.0,
+      "value_flops_per_row": 8534806626304.0,
+      "future_s_per_row": 0.15181929804384708,
+      "value_s_per_row": 0.15183584042824805,
+      "future_tflops": 56.21687582720251,
+      "value_tflops": 56.210751046866505
+    },
+    "4": {
+      "future_flops_per_row": 8534806626304.0,
+      "value_flops_per_row": 8534806626304.0,
+      "future_s_per_row": 0.14101840858347714,
+      "value_s_per_row": 0.1409893895033747,
+      "future_tflops": 60.52264177447261,
+      "value_tflops": 60.53509882103371
+    },
+    "8": {
+      "future_flops_per_row": 8534806626304.0,
+      "value_flops_per_row": 8534806626304.0,
+      "future_s_per_row": 0.13865755387814716,
+      "value_s_per_row": 0.13868509326130152,
+      "future_tflops": 61.55313134836076,
+      "value_tflops": 61.540908439404284
+    },
+    "16": {
+      "future_flops_per_row": 8534806626304.0,
+      "value_flops_per_row": 8534806626304.0,
+      "future_s_per_row": 0.13574434057227336,
+      "value_s_per_row": 0.13571187912020832,
+      "future_tflops": 62.87412491985164,
+      "value_tflops": 62.889164026269206
+    }
+  },
+  "stages": {
+    "action_serial_flops": 693169862246400.0,
+    "action_serial_s": 13.059015649929643,
+    "action_condshare_flops": 425485317734400.0,
+    "action_condshare_s": 7.689721875730902,
+    "future_b8_noshare_flops": 68278453010432.0,
+    "future_b8_noshare_s": 1.11373234083876,
+    "future_b8_share_flops": 41509998559232.0,
+    "future_b8_share_s": 0.7465075567364693
+  },
+  "final_pipeline_s": {
+    "fixed": {
+      "mean": 12.86409465149045,
+      "median": 12.85296429344453,
+      "n": 10
+    },
+    "benchmark": {
+      "mean": 12.968748135119677,
+      "median": 12.83110412908718,
+      "n": 10
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "obs": "040",
+  "env": {
+    "time": "2026-12-01 07:49:05 +0800",
+    "python": "3.10.18",
+    "torch": "2.7.0+cu128",
+    "torch_cuda": "12.8",
+    "cudnn": 90701,
+    "device": "NVIDIA GeForce RTX 3090",
+    "capability": "8.6",
+    "upstream_commit": "18a2accadf4e7a3531e56754102af5a24d2316da",
+    "upstream_commit_expected": "18a2accadf4e7a3531e56754102af5a24d2316da",
+    "gpu_snapshot": "NVIDIA GeForce RTX 3090, 595.99.02, 10367 MiB, 24576 MiB, 100 %, 72, 384.59 W, 390.00 W, 1890 MHz, 2130 MHz, 9501 MHz"
+  },
+  "cudnn_after_load": {
+    "benchmark": true,
+    "deterministic": false
+  },
+  "sm_count": 82,
+  "forward": {},
+  "rowwise": {
+    "n_patched": 144,
+    "patched_patterns": [
+      "t_embedder\\.1\\.linear_[12]$",
+      "adaln_modulation(_\\w+)?\\.1$",
+      "cross_attn\\.[kv]_proj$",
+      "final_layer\\.linear$"
+    ],
+    "t_b8_s": {
+      "default": 1.0798640533990693,
+      "rowwise": 1.0970551979960874
+    },
+    "forward": {
+      "1": {
+        "row0_identical": true
+      },
+      "2": {
+        "row0_identical": true
+      },
+      "4": {
+        "row0_identical": true
+      },
+      "16": {
+        "row0_identical": true
+      }
+    },
+    "all_rows_b8_equal_b1": true,
+    "overhead": 0.015919730398382903
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "n_states": 10,
+  "n_repeats": 5,
+  "bars": {
+    "official_batched": {
+      "label": "Batched official",
+      "t_action_s": 13.043476525843143,
+      "t_plan_s": 55.045951528977604,
+      "t_total_s": 68.08942805482074,
+      "t_action_sd_s": 0.026881081055726848,
+      "t_plan_sd_s": 0.003240143317155249,
+      "t_total_sd_s": 0.026442251019170727,
+      "n_states": 10,
+      "n_repeats": 5,
+      "speedup_vs_batched_official": 1.0
+    },
+    "crn2x1": {
+      "label": "+ CRN 2×1",
+      "t_action_s": 13.013200877923518,
+      "t_plan_s": 6.619689985113219,
+      "t_total_s": 19.63289086303674,
+      "t_action_sd_s": 0.006178929168271117,
+      "t_plan_sd_s": 0.0009272822314035714,
+      "t_total_sd_s": 0.00628833456689588,
+      "n_states": 10,
+      "n_repeats": 5,
+      "speedup_vs_batched_official": 3.4681305228978867
+    },
+    "batched_actions": {
+      "label": "+ batched actions",
+      "t_action_s": 11.36946473205462,
+      "t_plan_s": 6.61974631455727,
+      "t_total_s": 17.989211046611892,
+      "t_action_sd_s": 0.014009345707565646,
+      "t_plan_sd_s": 0.001109912589287614,
+      "t_total_sd_s": 0.0144601616446202,
+      "n_states": 10,
+      "n_repeats": 5,
+      "speedup_vs_batched_official": 3.785014688992977
+    },
+    "shared_action": {
+      "label": "+ shared action cond.",
+      "t_action_s": 7.6897288852930075,
+      "t_plan_s": 6.619651057356968,
+      "t_total_s": 14.309379942649974,
+      "t_action_sd_s": 0.009403859833182976,
+      "t_plan_sd_s": 0.00035409937478592487,
+      "t_total_sd_s": 0.009448552593789804,
+      "n_states": 10,
+      "n_repeats": 5,
+      "speedup_vs_batched_official": 4.758377255179036
+    },
+    "shared_future": {
+      "label": "+ shared future cond.",
+      "t_action_s": 7.685831512911245,
+      "t_plan_s": 5.197700277613476,
+      "t_total_s": 12.883531790524723,
+      "t_action_sd_s": 0.004877680895936603,
+      "t_plan_sd_s": 0.000746282941613461,
+      "t_total_sd_s": 0.004707195156669304,
+      "n_states": 10,
+      "n_repeats": 5,
+      "speedup_vs_batched_official": 5.284997092559476
+    },
+    "n16": {
+      "label": "Lockstep, N = 16",
+      "t_action_s": 15.376936709657311,
+      "t_plan_s": 10.3944971782621,
+      "t_total_s": 25.771433887919407,
+      "t_action_sd_s": 0.011651385283364965,
+      "t_plan_sd_s": 0.0010395513138601144,
+      "t_total_sd_s": 0.010998644247666348,
+      "n_states": 10,
+      "n_repeats": 5,
+      "speedup_vs_batched_official": 2.6420504326978205
+    }
+  }
+}

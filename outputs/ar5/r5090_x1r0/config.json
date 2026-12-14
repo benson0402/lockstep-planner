@@ -1,0 +1,12 @@
+{
+  "args": {
+    "run": "r5090_x1r0",
+    "n_obs": 140,
+    "start": 40,
+    "pool_sets": "off0,crn0",
+    "eval_set": "crn8",
+    "per_state_seeds": true,
+    "replicate": 0,
+    "no_n16": true
+  }
+}

@@ -1,0 +1,181 @@
+{
+ "a": "local3090",
+ "b": "scale",
+ "n_states": 10,
+ "ids": [
+  "040",
+  "041",
+  "042",
+  "043",
+  "044",
+  "045",
+  "046",
+  "047",
+  "048",
+  "049"
+ ],
+ "V_stats_identical": 10,
+ "lockstep_sel_identical": 10,
+ "lockstep_V_sel_identical": 10,
+ "official_off0_sel_identical": 9,
+ "max_abs_diff": 0.0,
+ "env_a": {
+  "torch": "2.7.0+cu128",
+  "torch_cuda": "12.8",
+  "cudnn": "90701",
+  "gpu_snapshot": "NVIDIA GeForce RTX 3090, 595.99.02, 8639 MiB, 24576 MiB, 81 %, 64, 147.62 W, 390.00 W, 1935 MHz, 2130 MHz, 9501 MHz"
+ },
+ "env_b": null,
+ "rows": [
+  {
+   "id": "040",
+   "V_stats_identical": true,
+   "V_stats_max_abs_diff": 0.0,
+   "lockstep_sel_identical": true,
+   "lockstep_V_sel_identical": true,
+   "official_sel_identical": {
+    "official_off0": true,
+    "official_off1": false
+   },
+   "canonical_shape_invariant": [
+    true,
+    true
+   ]
+  },
+  {
+   "id": "041",
+   "V_stats_identical": true,
+   "V_stats_max_abs_diff": 0.0,
+   "lockstep_sel_identical": true,
+   "lockstep_V_sel_identical": true,
+   "official_sel_identical": {
+    "official_off0": true,
+    "official_off1": false
+   },
+   "canonical_shape_invariant": [
+    true,
+    true
+   ]
+  },
+  {
+   "id": "042",
+   "V_stats_identical": true,
+   "V_stats_max_abs_diff": 0.0,
+   "lockstep_sel_identical": true,
+   "lockstep_V_sel_identical": true,
+   "official_sel_identical": {
+    "official_off0": true,
+    "official_off1": false
+   },
+   "canonical_shape_invariant": [
+    true,
+    true
+   ]
+  },
+  {
+   "id": "043",
+   "V_stats_identical": true,
+   "V_stats_max_abs_diff": 0.0,
+   "lockstep_sel_identical": true,
+   "lockstep_V_sel_identical": true,
+   "official_sel_identical": {
+    "official_off0": true,
+    "official_off1": false
+   },
+   "canonical_shape_invariant": [
+    true,
+    true
+   ]
+  },
+  {
+   "id": "044",
+   "V_stats_identical": true,
+   "V_stats_max_abs_diff": 0.0,
+   "lockstep_sel_identical": true,
+   "lockstep_V_sel_identical": true,
+   "official_sel_identical": {
+    "official_off0": true,
+    "official_off1": false
+   },
+   "canonical_shape_invariant": [
+    true,
+    true
+   ]
+  },
+  {
+   "id": "045",
+   "V_stats_identical": true,
+   "V_stats_max_abs_diff": 0.0,
+   "lockstep_sel_identical": true,
+   "lockstep_V_sel_identical": true,
+   "official_sel_identical": {
+    "official_off0": true,
+    "official_off1": false
+   },
+   "canonical_shape_invariant": [
+    true,
+    true
+   ]
+  },
+  {
+   "id": "046",
+   "V_stats_identical": true,
+   "V_stats_max_abs_diff": 0.0,
+   "lockstep_sel_identical": true,
+   "lockstep_V_sel_identical": true,
+   "official_sel_identical": {
+    "official_off0": true,
+    "official_off1": false
+   },
+   "canonical_shape_invariant": [
+    true,
+    true
+   ]
+  },
+  {
+   "id": "047",
+   "V_stats_identical": true,
+   "V_stats_max_abs_diff": 0.0,
+   "lockstep_sel_identical": true,
+   "lockstep_V_sel_identical": true,
+   "official_sel_identical": {
+    "official_off0": true,
+    "official_off1": false
+   },
+   "canonical_shape_invariant": [
+    true,
+    true
+   ]
+  },
+  {
+   "id": "048",
+   "V_stats_identical": true,
+   "V_stats_max_abs_diff": 0.0,
+   "lockstep_sel_identical": true,
+   "lockstep_V_sel_identical": true,
+   "official_sel_identical": {
+    "official_off0": false,
+    "official_off1": false
+   },
+   "canonical_shape_invariant": [
+    true,
+    true
+   ]
+  },
+  {
+   "id": "049",
+   "V_stats_identical": true,
+   "V_stats_max_abs_diff": 0.0,
+   "lockstep_sel_identical": true,
+   "lockstep_V_sel_identical": true,
+   "official_sel_identical": {
+    "official_off0": true,
+    "official_off1": false
+   },
+   "canonical_shape_invariant": [
+    true,
+    true
+   ]
+  }
+ ]
+}

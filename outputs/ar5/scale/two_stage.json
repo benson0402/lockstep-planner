@@ -1,0 +1,24 @@
+{
+ "crn": {
+  "per_state_share_median": 0.7145089079141311,
+  "per_state_share_iqr": [
+   0.6153021370676294,
+   0.7829928648444018
+  ],
+  "weighted_share": 0.6115556903373114,
+  "istar_weighted": 0.7969780788866747,
+  "pooled_share": 0.02460312884540176,
+  "top5_states_pooled_fraction": 0.9977131230505086
+ },
+ "off": {
+  "per_state_share_median": 0.2556687383400462,
+  "per_state_share_iqr": [
+   0.11991519922117941,
+   0.3654844561783422
+  ],
+  "weighted_share": 0.14071893495272855,
+  "istar_weighted": 2.4711058634864957,
+  "pooled_share": -0.0027247807979835564,
+  "top5_states_pooled_fraction": 0.9879953419058088
+ }
+}

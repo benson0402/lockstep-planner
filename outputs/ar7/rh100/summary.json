@@ -1,0 +1,89 @@
+{
+  "steps1": {
+    "B1": {
+      "rel_sd_mean": 0.0,
+      "max_abs_max": 0.0,
+      "same_argmax": 1.0
+    },
+    "B2": {
+      "rel_sd_mean": 0.0,
+      "max_abs_max": 0.0,
+      "same_argmax": 1.0
+    },
+    "B4": {
+      "rel_sd_mean": 0.0,
+      "max_abs_max": 0.0,
+      "same_argmax": 1.0
+    },
+    "B16": {
+      "rel_sd_mean": 0.0,
+      "max_abs_max": 0.0,
+      "same_argmax": 1.0
+    },
+    "B24": {
+      "rel_sd_mean": 0.0,
+      "max_abs_max": 0.0,
+      "same_argmax": 1.0
+    },
+    "B48": {
+      "rel_sd_mean": 0.0,
+      "max_abs_max": 0.0,
+      "same_argmax": 1.0
+    },
+    "B8_reversed": {
+      "rel_sd_mean": 0.0,
+      "max_abs_max": 0.0,
+      "same_argmax": NaN
+    }
+  },
+  "steps5": {
+    "B1": {
+      "rel_sd_mean": 0.0,
+      "max_abs_max": 0.0,
+      "same_argmax": 1.0
+    },
+    "B2": {
+      "rel_sd_mean": 0.0,
+      "max_abs_max": 0.0,
+      "same_argmax": 1.0
+    },
+    "B4": {
+      "rel_sd_mean": 0.0,
+      "max_abs_max": 0.0,
+      "same_argmax": 1.0
+    },
+    "B16": {
+      "rel_sd_mean": 0.0,
+      "max_abs_max": 0.0,
+      "same_argmax": 1.0
+    },
+    "B24": {
+      "rel_sd_mean": 0.0,
+      "max_abs_max": 0.0,
+      "same_argmax": 1.0
+    },
+    "B48": {
+      "rel_sd_mean": 0.0,
+      "max_abs_max": 0.0,
+      "same_argmax": 1.0
+    },
+    "B8_reversed": {
+      "rel_sd_mean": 0.0,
+      "max_abs_max": 0.0,
+      "same_argmax": NaN
+    }
+  },
+  "future": {
+    "B1": 0.0,
+    "B2": 0.0,
+    "B4": 0.0,
+    "B16_first": 0.0,
+    "B16_second": 0.0,
+    "B8_reversed": 0.0,
+    "B8_content_half": 0.0
+  },
+  "downstream": {
+    "rel_sd_mean": 0.0,
+    "same_argmax": 1.0
+  }
+}

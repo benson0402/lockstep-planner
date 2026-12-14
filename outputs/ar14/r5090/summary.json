@@ -1,0 +1,55 @@
+{
+  "n_states": 100,
+  "repro_actions_A": 1.0,
+  "chunk8_equals_ar13": 1.0,
+  "by_chunk": {
+    "1": {
+      "flip_rate": 0.33,
+      "captured": 0.9119923915822465,
+      "captured_ci": [
+        0.864925438872405,
+        0.9517246289751554
+      ],
+      "rel_perturbation_rms": 0.0003377249291639099
+    },
+    "2": {
+      "flip_rate": 0.25,
+      "captured": 0.9383435765926507,
+      "captured_ci": [
+        0.8969850013562848,
+        0.9711006268508414
+      ],
+      "rel_perturbation_rms": 0.0003489070762872487
+    },
+    "4": {
+      "flip_rate": 0.27,
+      "captured": 0.9133333520629207,
+      "captured_ci": [
+        0.8620053605472953,
+        0.9547096444256896
+      ],
+      "rel_perturbation_rms": 0.000416204935615221
+    },
+    "8": {
+      "flip_rate": 0.0,
+      "captured": 0.9083932616569876,
+      "captured_ci": [
+        0.8615648856802012,
+        0.947128034231758
+      ],
+      "rel_perturbation_rms": 0.0
+    },
+    "16": {
+      "flip_rate": 0.24,
+      "captured": 0.8917382920661754,
+      "captured_ci": [
+        0.8341324381320475,
+        0.9398129471185741
+      ],
+      "rel_perturbation_rms": 0.00044093526229462395
+    }
+  },
+  "estimator_rel_noise_sd_2x1": 0.0002633578541247506,
+  "reseed_flip_rate_2x1": 0.34,
+  "flip_value_gap_over_headroom_median": 0.26344910418798134
+}

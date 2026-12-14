@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+.venv*/
+.pytest_cache/
+build/
+logs/
+outputs/
+third_party/libero_config/
+*.npz
+*.pt
+*.pth
+*.safetensors
+.env
+.mps/
+paper/figures/

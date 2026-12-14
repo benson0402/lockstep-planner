@@ -1,0 +1,30 @@
+{
+  "lossless_vs_official": {
+    "values_bitwise": 1.0,
+    "members_bitwise": 1.0,
+    "actions_bitwise": 1.0,
+    "max_abs_value": 0.0,
+    "max_abs_action": 0.0,
+    "same_selection": 1.0,
+    "max_abs_value_max": 0.0
+  },
+  "batched_fv_vs_official": {
+    "values_bitwise": 0.0,
+    "members_bitwise": 0.0,
+    "actions_bitwise": 1.0,
+    "max_abs_value": 0.00020886510610580445,
+    "max_abs_action": 0.0,
+    "same_selection": 0.9,
+    "max_abs_value_max": 0.00027811527252197266
+  },
+  "official_repeat": {
+    "values_bitwise": 1.0,
+    "members_bitwise": 1.0,
+    "actions_bitwise": 1.0,
+    "max_abs_value": 0.0,
+    "max_abs_action": 0.0,
+    "same_selection": 1.0,
+    "max_abs_value_max": 0.0
+  },
+  "n": 10
+}

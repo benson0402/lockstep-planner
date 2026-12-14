@@ -1,0 +1,872 @@
+{
+  "obs": "040",
+  "env": {
+    "time": "2026-12-01 04:10:42 +0800",
+    "python": "3.10.18",
+    "torch": "2.7.0+cu128",
+    "torch_cuda": "12.8",
+    "cudnn": 90701,
+    "device": "NVIDIA GeForce RTX 3090",
+    "capability": "8.6",
+    "upstream_commit": "18a2accadf4e7a3531e56754102af5a24d2316da",
+    "upstream_commit_expected": "18a2accadf4e7a3531e56754102af5a24d2316da",
+    "gpu_snapshot": "NVIDIA GeForce RTX 3090, 595.99.02, 10367 MiB, 24576 MiB, 100 %, 61, 383.28 W, 390.00 W, 1920 MHz, 2130 MHz, 9501 MHz"
+  },
+  "cudnn_after_load": {
+    "benchmark": true,
+    "deterministic": false
+  },
+  "sm_count": 82,
+  "forward": {
+    "1": {
+      "row0_identical": false,
+      "max_abs_diff_row0": 0.0625
+    },
+    "2": {
+      "row0_identical": false,
+      "max_abs_diff_row0": 0.064453125
+    },
+    "4": {
+      "row0_identical": false,
+      "max_abs_diff_row0": 0.0546875
+    },
+    "8": {
+      "row0_identical": true,
+      "max_abs_diff_row0": 0.0
+    },
+    "16": {
+      "row0_identical": false,
+      "max_abs_diff_row0": 0.06689453125
+    }
+  },
+  "first_divergence": {
+    "call_index": 3,
+    "module": "t_embedder.1.linear_1",
+    "calls_before": 3,
+    "calls_total": 936
+  },
+  "first_divergent_modules": [
+    "t_embedder.1.linear_1",
+    "t_embedder.1.activation",
+    "t_embedder.1.linear_2",
+    "blocks.0._checkpoint_wrapped_module.adaln_modulation_self_attn.1",
+    "blocks.0._checkpoint_wrapped_module.adaln_modulation_self_attn.2",
+    "blocks.0._checkpoint_wrapped_module.adaln_modulation_cross_attn.1",
+    "blocks.0._checkpoint_wrapped_module.adaln_modulation_cross_attn.2",
+    "blocks.0._checkpoint_wrapped_module.adaln_modulation_mlp.1",
+    "blocks.0._checkpoint_wrapped_module.adaln_modulation_mlp.2",
+    "blocks.0._checkpoint_wrapped_module.self_attn.q_proj",
+    "blocks.0._checkpoint_wrapped_module.self_attn.k_proj",
+    "blocks.0._checkpoint_wrapped_module.self_attn.v_proj",
+    "blocks.0._checkpoint_wrapped_module.self_attn.q_norm",
+    "blocks.0._checkpoint_wrapped_module.self_attn.k_norm",
+    "blocks.0._checkpoint_wrapped_module.self_attn.v_norm"
+  ],
+  "ops": [
+    {
+      "module": "x_embedder.proj.1",
+      "type": "Linear",
+      "input_shape": [
+        8,
+        11,
+        14,
+        14,
+        72
+      ],
+      "identical_vs_b8": {
+        "1": true,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_32x1_tn ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_32x1_tn ×1"
+      ],
+      "same_kernels_b1_b8": true
+    },
+    {
+      "module": "t_embedder.1.linear_1",
+      "type": "Linear",
+      "input_shape": [
+        8,
+        11,
+        2048
+      ],
+      "identical_vs_b8": {
+        "1": false,
+        "2": false,
+        "4": false,
+        "16": false
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8>(cutlass_80_wmma_te ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn ×1",
+        "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, float, __nv_bfloat16, false, __n ×1"
+      ],
+      "same_kernels_b1_b8": false
+    },
+    {
+      "module": "t_embedder.1.linear_2",
+      "type": "Linear",
+      "input_shape": [
+        8,
+        11,
+        2048
+      ],
+      "identical_vs_b8": {
+        "1": false,
+        "2": false,
+        "4": false,
+        "16": false
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_te ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_32x3_tn ×1",
+        "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, float, __nv_bfloat16, false, __n ×1"
+      ],
+      "same_kernels_b1_b8": false
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.layer_norm_self_attn",
+      "type": "LayerNorm",
+      "input_shape": [
+        8,
+        11,
+        14,
+        14,
+        2048
+      ],
+      "identical_vs_b8": {
+        "1": true,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<c10::BFloat16, float>(int, float, c10::BF ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<c10::BFloat16, float>(int, float, c10::BF ×1"
+      ],
+      "same_kernels_b1_b8": true
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.self_attn.q_proj",
+      "type": "Linear",
+      "input_shape": [
+        8,
+        2156,
+        2048
+      ],
+      "identical_vs_b8": {
+        "1": true,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(cutlass_80_tensoro ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_32x3_tn ×1"
+      ],
+      "same_kernels_b1_b8": false
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.self_attn.q_norm",
+      "type": "RMSNorm",
+      "input_shape": [
+        8,
+        2156,
+        16,
+        128
+      ],
+      "identical_vs_b8": {
+        "1": true,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void transformer_engine::normalization::rmsnorm_fwd_general_kernel<transformer_engine::normalization::Kernel_t ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void transformer_engine::normalization::rmsnorm_fwd_general_kernel<transformer_engine::normalization::Kernel_t ×1"
+      ],
+      "same_kernels_b1_b8": true
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.self_attn.k_proj",
+      "type": "Linear",
+      "input_shape": [
+        8,
+        2156,
+        2048
+      ],
+      "identical_vs_b8": {
+        "1": true,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(cutlass_80_tensoro ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_32x3_tn ×1"
+      ],
+      "same_kernels_b1_b8": false
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.self_attn.k_norm",
+      "type": "RMSNorm",
+      "input_shape": [
+        8,
+        2156,
+        16,
+        128
+      ],
+      "identical_vs_b8": {
+        "1": true,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void transformer_engine::normalization::rmsnorm_fwd_general_kernel<transformer_engine::normalization::Kernel_t ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void transformer_engine::normalization::rmsnorm_fwd_general_kernel<transformer_engine::normalization::Kernel_t ×1"
+      ],
+      "same_kernels_b1_b8": true
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.self_attn.v_proj",
+      "type": "Linear",
+      "input_shape": [
+        8,
+        2156,
+        2048
+      ],
+      "identical_vs_b8": {
+        "1": true,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(cutlass_80_tensoro ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_32x3_tn ×1"
+      ],
+      "same_kernels_b1_b8": false
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.self_attn.output_proj",
+      "type": "Linear",
+      "input_shape": [
+        8,
+        2156,
+        2048
+      ],
+      "identical_vs_b8": {
+        "1": true,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(cutlass_80_tensoro ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_32x3_tn ×1"
+      ],
+      "same_kernels_b1_b8": false
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.layer_norm_cross_attn",
+      "type": "LayerNorm",
+      "input_shape": [
+        8,
+        11,
+        14,
+        14,
+        2048
+      ],
+      "identical_vs_b8": {
+        "1": true,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<c10::BFloat16, float>(int, float, c10::BF ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<c10::BFloat16, float>(int, float, c10::BF ×1"
+      ],
+      "same_kernels_b1_b8": true
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.cross_attn.q_proj",
+      "type": "Linear",
+      "input_shape": [
+        8,
+        2156,
+        2048
+      ],
+      "identical_vs_b8": {
+        "1": true,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(cutlass_80_tensoro ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_32x3_tn ×1"
+      ],
+      "same_kernels_b1_b8": false
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.cross_attn.q_norm",
+      "type": "RMSNorm",
+      "input_shape": [
+        8,
+        2156,
+        16,
+        128
+      ],
+      "identical_vs_b8": {
+        "1": true,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void transformer_engine::normalization::rmsnorm_fwd_general_kernel<transformer_engine::normalization::Kernel_t ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void transformer_engine::normalization::rmsnorm_fwd_general_kernel<transformer_engine::normalization::Kernel_t ×1"
+      ],
+      "same_kernels_b1_b8": true
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.cross_attn.k_proj",
+      "type": "Linear",
+      "input_shape": [
+        8,
+        512,
+        1024
+      ],
+      "identical_vs_b8": {
+        "1": false,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "Memset (Device) ×1",
+        "ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_32x1_tn ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(cutlass_80_tensoro ×1"
+      ],
+      "same_kernels_b1_b8": false
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.cross_attn.k_norm",
+      "type": "RMSNorm",
+      "input_shape": [
+        8,
+        512,
+        16,
+        128
+      ],
+      "identical_vs_b8": {
+        "1": true,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void transformer_engine::normalization::rmsnorm_fwd_general_kernel<transformer_engine::normalization::Kernel_t ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void transformer_engine::normalization::rmsnorm_fwd_general_kernel<transformer_engine::normalization::Kernel_t ×1"
+      ],
+      "same_kernels_b1_b8": true
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.cross_attn.v_proj",
+      "type": "Linear",
+      "input_shape": [
+        8,
+        512,
+        1024
+      ],
+      "identical_vs_b8": {
+        "1": false,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "Memset (Device) ×1",
+        "ampere_bf16_s1688gemm_bf16_128x128_ldg8_f2f_stages_32x1_tn ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(cutlass_80_tensoro ×1"
+      ],
+      "same_kernels_b1_b8": false
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.cross_attn.output_proj",
+      "type": "Linear",
+      "input_shape": [
+        8,
+        2156,
+        2048
+      ],
+      "identical_vs_b8": {
+        "1": true,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(cutlass_80_tensoro ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_32x3_tn ×1"
+      ],
+      "same_kernels_b1_b8": false
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.layer_norm_mlp",
+      "type": "LayerNorm",
+      "input_shape": [
+        8,
+        11,
+        14,
+        14,
+        2048
+      ],
+      "identical_vs_b8": {
+        "1": true,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<c10::BFloat16, float>(int, float, c10::BF ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<c10::BFloat16, float>(int, float, c10::BF ×1"
+      ],
+      "same_kernels_b1_b8": true
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.mlp.layer1",
+      "type": "Linear",
+      "input_shape": [
+        8,
+        11,
+        14,
+        14,
+        2048
+      ],
+      "identical_vs_b8": {
+        "1": true,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_32x3_tn ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(cutlass_80_tensoro ×1"
+      ],
+      "same_kernels_b1_b8": false
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.mlp.layer2",
+      "type": "Linear",
+      "input_shape": [
+        8,
+        11,
+        14,
+        14,
+        8192
+      ],
+      "identical_vs_b8": {
+        "1": true,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(cutlass_80_tensoro ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_32x3_tn ×1"
+      ],
+      "same_kernels_b1_b8": false
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.adaln_modulation_self_attn.1",
+      "type": "Linear",
+      "input_shape": [
+        8,
+        11,
+        2048
+      ],
+      "identical_vs_b8": {
+        "1": false,
+        "2": true,
+        "4": false,
+        "16": false
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_64x1_tn_align8>(cutlass_80_wmma_ten ×1",
+        "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, float, __nv_bfloat16, false, __n ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8>(cutlass_80_wmma_te ×1",
+        "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, float, __nv_bfloat16, false, __n ×1"
+      ],
+      "same_kernels_b1_b8": false
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.adaln_modulation_self_attn.2",
+      "type": "Linear",
+      "input_shape": [
+        8,
+        11,
+        256
+      ],
+      "identical_vs_b8": {
+        "1": true,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_te ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn ×1"
+      ],
+      "same_kernels_b1_b8": false
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.adaln_modulation_cross_attn.1",
+      "type": "Linear",
+      "input_shape": [
+        8,
+        11,
+        2048
+      ],
+      "identical_vs_b8": {
+        "1": false,
+        "2": true,
+        "4": false,
+        "16": false
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_64x1_tn_align8>(cutlass_80_wmma_ten ×1",
+        "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, float, __nv_bfloat16, false, __n ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8>(cutlass_80_wmma_te ×1",
+        "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, float, __nv_bfloat16, false, __n ×1"
+      ],
+      "same_kernels_b1_b8": false
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.adaln_modulation_cross_attn.2",
+      "type": "Linear",
+      "input_shape": [
+        8,
+        11,
+        256
+      ],
+      "identical_vs_b8": {
+        "1": true,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_te ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn ×1"
+      ],
+      "same_kernels_b1_b8": false
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.adaln_modulation_mlp.1",
+      "type": "Linear",
+      "input_shape": [
+        8,
+        11,
+        2048
+      ],
+      "identical_vs_b8": {
+        "1": false,
+        "2": true,
+        "4": false,
+        "16": false
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_64x1_tn_align8>(cutlass_80_wmma_ten ×1",
+        "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, float, __nv_bfloat16, false, __n ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8>(cutlass_80_wmma_te ×1",
+        "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, float, __nv_bfloat16, false, __n ×1"
+      ],
+      "same_kernels_b1_b8": false
+    },
+    {
+      "module": "blocks.0._checkpoint_wrapped_module.adaln_modulation_mlp.2",
+      "type": "Linear",
+      "input_shape": [
+        8,
+        11,
+        256
+      ],
+      "identical_vs_b8": {
+        "1": true,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_te ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn ×1"
+      ],
+      "same_kernels_b1_b8": false
+    },
+    {
+      "module": "final_layer._checkpoint_wrapped_module.layer_norm",
+      "type": "LayerNorm",
+      "input_shape": [
+        8,
+        11,
+        14,
+        14,
+        2048
+      ],
+      "identical_vs_b8": {
+        "1": true,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<c10::BFloat16, float>(int, float, c10::BF ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<c10::BFloat16, float>(int, float, c10::BF ×1"
+      ],
+      "same_kernels_b1_b8": true
+    },
+    {
+      "module": "final_layer._checkpoint_wrapped_module.linear",
+      "type": "Linear",
+      "input_shape": [
+        8,
+        11,
+        14,
+        14,
+        2048
+      ],
+      "identical_vs_b8": {
+        "1": false,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_128x128_32x4_tn_align8>(cutlass_80_tensoro ×1",
+        "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, float, __nv_bfloat16, false, __n ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "ampere_bf16_s16816gemm_bf16_64x128_ldg8_f2f_stages_64x3_tn ×1"
+      ],
+      "same_kernels_b1_b8": false
+    },
+    {
+      "module": "final_layer._checkpoint_wrapped_module.adaln_modulation.1",
+      "type": "Linear",
+      "input_shape": [
+        8,
+        11,
+        2048
+      ],
+      "identical_vs_b8": {
+        "1": false,
+        "2": true,
+        "4": false,
+        "16": false
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_64x1_tn_align8>(cutlass_80_wmma_ten ×1",
+        "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, float, __nv_bfloat16, false, __n ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8>(cutlass_80_wmma_te ×1",
+        "void cublasLt::splitKreduce_kernel<32, 16, int, __nv_bfloat16, __nv_bfloat16, float, __nv_bfloat16, false, __n ×1"
+      ],
+      "same_kernels_b1_b8": false
+    },
+    {
+      "module": "final_layer._checkpoint_wrapped_module.adaln_modulation.2",
+      "type": "Linear",
+      "input_shape": [
+        8,
+        11,
+        256
+      ],
+      "identical_vs_b8": {
+        "1": true,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_32x32_128x2_tn_align8>(cutlass_80_wmma_te ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn ×1"
+      ],
+      "same_kernels_b1_b8": false
+    },
+    {
+      "module": "t_embedding_norm",
+      "type": "RMSNorm",
+      "input_shape": [
+        8,
+        11,
+        2048
+      ],
+      "identical_vs_b8": {
+        "1": true,
+        "2": true,
+        "4": true,
+        "16": true
+      },
+      "kernels_b1": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void transformer_engine::normalization::rmsnorm_fwd_general_kernel<transformer_engine::normalization::Kernel_t ×1"
+      ],
+      "kernels_b8": [
+        "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::BFloat16, long, unsigned int, 2, 2, -2>(at: ×1",
+        "void transformer_engine::normalization::rmsnorm_fwd_tuned_kernel<transformer_engine::normalization::Kernel_tra ×1"
+      ],
+      "same_kernels_b1_b8": false
+    }
+  ],
+  "batch_variant_ops": [
+    "t_embedder.1.linear_1",
+    "t_embedder.1.linear_2",
+    "blocks.0._checkpoint_wrapped_module.cross_attn.k_proj",
+    "blocks.0._checkpoint_wrapped_module.cross_attn.v_proj",
+    "blocks.0._checkpoint_wrapped_module.adaln_modulation_self_attn.1",
+    "blocks.0._checkpoint_wrapped_module.adaln_modulation_cross_attn.1",
+    "blocks.0._checkpoint_wrapped_module.adaln_modulation_mlp.1",
+    "final_layer._checkpoint_wrapped_module.linear",
+    "final_layer._checkpoint_wrapped_module.adaln_modulation.1"
+  ],
+  "forward_kernels": {
+    "n_b1": 1572,
+    "n_b8": 1521,
+    "only_b1": [
+      "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_te ×1",
+      "void transformer_engine::normalization::rmsnorm_fwd_general_kernel<transformer_engine::normalization::Kernel_t ×1",
+      "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_64x1_tn_align8>(cutlass_80_wmma_ten ×1",
+      "Memset (Device) ×1",
+      "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_128x128_32x4_tn_align8>(cutlass_80_tensoro ×1"
+    ],
+    "only_b8": [
+      "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_64x3_tn ×1",
+      "void transformer_engine::normalization::rmsnorm_fwd_tuned_kernel<transformer_engine::normalization::Kernel_tra ×1",
+      "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn ×1",
+      "ampere_bf16_s16816gemm_bf16_64x128_ldg8_f2f_stages_64x3_tn ×1"
+    ]
+  }
+}
