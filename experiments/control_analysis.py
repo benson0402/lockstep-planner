@@ -68,6 +68,7 @@ def e1_split(tag, states):
     if not files:
         return None
     rows = []
+    rowwise = dict(n_decisions=0, rows_1_7_bitwise_equal=0, row0_differs=0)  # split（1＋7 列）vs 不共用（8 列），逐列
     for f in files:
         i = Path(f).stem.removeprefix("scores_")
         if i not in states:
@@ -81,6 +82,10 @@ def e1_split(tag, states):
                 if f"{k}_split" not in z.files:
                     continue
                 sel = {m: int(np.argmax(z[f"{k}_{m}"])) for m in ("share", "noshare", "split")}
+                eq = z[f"{k}_split"] == z[f"{k}_noshare"]
+                rowwise["n_decisions"] += 1
+                rowwise["rows_1_7_bitwise_equal"] += int(eq[1:].all())
+                rowwise["row0_differs"] += int(not eq[0])
                 top2 = np.sort(v)[-2:]
                 rows.append(dict(id=i, cand=c, set=s, sel=sel, cap={m: captured(v, q) for m, q in sel.items()},
                                  gap=float(top2[1] - top2[0]), reg={m: float(v.max() - v[q]) for m, q in sel.items()}))
@@ -121,6 +126,7 @@ def e1_split(tag, states):
     return dict(note="同候選、同 seed、同順序；split = 不共用但 future 拆成 1＋7 列（共用的批次形狀）。"
                      "share_vs_split 的差異只來自共用本身，split_vs_noshare 只來自批次形狀。"
                      "by_gap：決策依參考在該候選組上的前兩名差距分三等份（決策層級，不做 CI）。",
+                rowwise_split_vs_noshare=rowwise,
                 all=block(rows), S=block([r for r in rows if r["cand"] == "S"]),
                 A=block([r for r in rows if r["cand"] == "A"]), by_gap=by_gap, changed_better_worse=overall)
 
@@ -181,7 +187,8 @@ def e3_gap(states, ar16):
         m = p["members_crn0"]
         add("crn_2x1_128 (crn0 pool)", i, m[:, :2, :1].mean((1, 2)).argmax())
         add("crn_full_488 (crn0 pool, ceiling)", i, m.mean((1, 2)).argmax())
-    for (i, v, _), r in ar16.items():
+    # 依（方法、狀態、重複）排序：輸出順序不受 AR16 存成一個或多個資料夾影響
+    for (i, v, _), r in sorted(ar16.items(), key=lambda kv: tuple(map(str, (kv[0][1], kv[0][0], kv[0][2])))):
         if i in states:
             add(f"ar16 {v}", i, r["winner"])
 
