@@ -46,5 +46,5 @@ rm -f "$BEFORE"
 echo
 echo "Expected: the paper_numbers.py warnings about raw-mean official selections are gone; the 3090 AgreeOff /"
 echo "RegretRatio (and the abstract's 45-47% / 26-31% ranges) may move by a point or two. Next:"
-echo "  bash paper/check_submission.sh   # rebuilds both PDFs in a scratch copy and checks limits"
-echo "  then rebuild paper/ppopp and paper/icpp (latexmk) and commit."
+echo "  ./run.sh check   # CPU tests and the numerical macros (--strict)"
+echo "  then commit the regenerated summaries and paper/numbers.tex."

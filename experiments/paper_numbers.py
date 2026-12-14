@@ -17,6 +17,7 @@
   outputs/rx1/r5090/summary.json                                        per-state seed（X1）
   outputs/rx4/r5090/summary.json                                        i.i.d. reference（X4）
   outputs/rx3/main_x3/summary.json、outputs/ar0/main_x3_unmod/summary.json   Figure 5 同一批狀態（X3）
+  outputs/rb1/l3090rb/summary.json                                     同預算表、共用與批次形狀分開（RB1，第二張 3090）
 缺的來源不會中斷：論文（paper/*/main.tex）用到、而上一版 numbers.tex 已有數值的巨集，沿用舊值並在 stderr 列出缺的
 輸入檔（本版已移除無原始記錄的 5090 CUPTI 數字）；其餘缺的巨集輸出紅色 TODO。
 """
@@ -1073,6 +1074,79 @@ def build():
     latency_x3()
     review_pass2()
     local3090_followup()
+    camera_ready()
+
+
+def camera_ready():
+    """Camera-ready（12/18）新增的巨集。
+    Mb*：第二張 RTX 3090 上 100 個確認狀態的同預算比較與表（RB1 E2、E3）；Split*：future 共用與批次形狀分開（RB1 E1）；
+    Shift*：2×1 相對完整 15 成員格的系統性分數位移（RB1 E4，以狀態內候選標準差正規化）；
+    Hp*NoFut：H100 關掉 future 共用（加回 HpFutShareSave）後的加速，表 3 的 session 與 100 狀態 run 各一；
+    HpGraph*：CUDA Graphs 最多能省多少的粗估（假設消掉所有閒置：表 3 的階段時間 × CUPTI 的 batch 1／8 忙碌比例）。"""
+    rb = load("outputs/rb1/l3090rb/summary.json")
+    if rb:
+        e2, e3 = rb["e2_matched_budget"], rb["e3_by_top2_gap"]
+        v, pd = e2["variants"], e2["paired"]
+        m("MbN", str(e2["n_states"]))
+        for name, key in (("Ind", "independent_2x1"), ("Crn", "crn_2x1"), ("Three", "crn_3x1"), ("Halv", "crn_halving")):
+            m("MbCap" + name, f(v[key]["captured"]["mean"], 2))
+        plan = [x["plan_s"] for x in v.values()]
+        m("MbPlanLo", f(min(plan), 1))
+        m("MbPlanHi", f(max(plan), 1))
+        m("MbHalvSlower", f(100 * (v["crn_halving"]["plan_s"] / v["crn_2x1"]["plan_s"] - 1), 1) + r"\%")
+        for name, key in (("Coupling", "crn_2x1-independent_2x1"), ("Three", "crn_3x1-crn_2x1"),
+                          ("Halv", "crn_halving-crn_2x1")):
+            m("MbDiff" + name, f(pd[key]["mean"], 3, sign=True))
+            m("MbDiff" + name + "CI", ci(*pd[key]["ci"], 3, sign=True))
+        meth = e3["methods"]
+        rows = (("Official $3\\times5$", 488, meth["official_488"], None),
+                ("Independent $2\\times1$", 128, meth["ar16 independent_2x1"], v["independent_2x1"]),
+                ("\\textbf{CRN $2\\times1$ (\\sys)}", 128, meth["ar16 crn_2x1"], v["crn_2x1"]),
+                ("CRN $3\\times1$, one-step", 128, meth["ar16 crn_3x1"], v["crn_3x1"]),
+                ("CRN halving", 128, meth["ar16 crn_halving"], v["crn_halving"]),
+                ("CRN $3\\times5$, other noise", 488, meth["crn_full_488 (crn0 pool, ceiling)"], None))
+        out = []
+        for lab, n, d, var in rows:
+            t = f(var["plan_s"], 1) if var else "--"
+            out.append(f"{lab} & {n} & {f(d['all']['captured'], 2)} & {t} & {f(d['all']['disagree'], 2)} & "
+                       f"{f(d['close']['disagree'], 2)} & {f(d['far']['disagree'], 2)} \\\\")
+        lines.append("\\newcommand{\\TabMatchedRows}{" + " ".join(out) + "}")
+        m("MbFarCrn", pct(meth["ar16 crn_2x1"]["far"]["disagree"]))
+        m("MbFarOff", pct(meth["official_488"]["far"]["disagree"]))
+        m("MbCloseFull", pct(meth["crn_full_488 (crn0 pool, ceiling)"]["close"]["disagree"]))
+        n4 = rb["e4_schedule_shift"]["normalized"]["shift_2x1_vs_full"]
+        m("ShiftSd", f(n4["systematic_sd_over_between_candidate_sd"], 2))
+        m("ShiftSlope", f(n4["cov_with_mu_over_var_mu"], 2, sign=True))
+        e1 = rb["e1_split_control"]
+        a, cw, rw = e1["all"], e1["changed_better_worse"], e1["rowwise_split_vs_noshare"]
+        m("SplitN", str(a["n_decisions"]))
+        m("SplitShapeN", str(cw["split_vs_noshare"]["changed"]))
+        m("SplitShapePct", pct(a["changed_split_vs_noshare"]))
+        m("SplitShareN", str(cw["share_vs_split"]["changed"]))
+        m("SplitSharePct", pct(a["changed_share_vs_split"]))
+        m("SplitDelta", f(a["share_minus_split"]["mean"], 3, sign=True))
+        m("SplitDeltaCI", ci(*a["share_minus_split"]["ci"], 3, sign=True))
+        m("SplitClose", pct(e1["by_gap"]["close"]["changed_share_vs_split"]))
+        m("SplitFar", pct(e1["by_gap"]["far"]["changed_share_vs_split"]))
+        # 文中寫「其他 7 列在所有決策都逐位元相同」：不成立時不產生巨集，讓 --check 失敗
+        if rw["rows_1_7_bitwise_equal"] == rw["n_decisions"]:
+            m("SplitRowsSame", str(rw["rows_1_7_bitwise_equal"]))
+    f5 = load("outputs/ar15/rh100/summary.json")
+    a10 = load("outputs/ar5/rh100b_scale/ar10_summary.json")
+    x4 = load("outputs/x4/rh100b/cupti.json")
+    if f5:
+        save = f5["crn_serial"]["t_plan"] - f5["crn_shared"]["t_plan"]
+        m("HpFactNoFut", f(f5["official_serial"]["t_total"] / (f5["crn_shared"]["t_total"] + save), 1))
+        if a10:
+            t = a10["time_s"]
+            m("HpSpeedNoFut", f(t["official"] / (t["final8"] + save), 1))
+    if f5 and x4:
+        w = x4["workloads"]
+        b1, b8 = w["future_b1"]["gpu_busy_frac_of_wall"], w["future_b8"]["gpu_busy_frac_of_wall"]
+        off = f5["official_serial"]["t_action"] * b1 + f5["official_serial"]["t_plan"] * b8
+        lock = f5["crn_shared"]["t_total"]
+        m("HpGraphOffOnly", f(off / lock, 1))
+        m("HpGraphBoth", f(off / (lock * b8), 1))
 
 
 if __name__ == "__main__":
