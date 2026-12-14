@@ -15,6 +15,7 @@ kernel_check：在 GPU 上實際呼叫 bf16 matmul、SDPA、flash_attn_func、TE
 import argparse
 import hashlib
 import importlib.metadata as md
+import json
 import os
 import platform
 import sys
@@ -183,6 +184,9 @@ def main():
     }
     if not args.no_hash:
         rec["checkpoints"] = checkpoint_hashes()
+    # The records are published with the code: write paths under the home directory as ~/... (no user names).
+    home = str(Path.home())
+    rec = json.loads(json.dumps(rec).replace(home + "/", "~/"))
     save_json(rec, d / "environment.json")
     ok = {k: v["ok"] for k, v in rec["kernel_check"].items()}
     print(f"GPU {props.name} sm_{props.major}{props.minor}  torch {torch.__version__}  arch {torch.cuda.get_arch_list()}")
