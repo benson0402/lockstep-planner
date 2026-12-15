@@ -184,9 +184,9 @@ def main():
     }
     if not args.no_hash:
         rec["checkpoints"] = checkpoint_hashes()
-    # The records are published with the code: write paths under the home directory as ~/... (no user names).
+    # 紀錄會隨程式碼公開：家目錄下的路徑寫成 ~/...，不留使用者名稱（ensure_ascii=False：非 ASCII 的路徑也能比對）
     home = str(Path.home())
-    rec = json.loads(json.dumps(rec).replace(home + "/", "~/"))
+    rec = json.loads(json.dumps(rec, ensure_ascii=False).replace(home + "/", "~/"))
     save_json(rec, d / "environment.json")
     ok = {k: v["ok"] for k, v in rec["kernel_check"].items()}
     print(f"GPU {props.name} sm_{props.major}{props.minor}  torch {torch.__version__}  arch {torch.cuda.get_arch_list()}")
