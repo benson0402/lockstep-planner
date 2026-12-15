@@ -475,7 +475,8 @@ times are means over the 100 confirmation states; their standard deviations are 
 \paragraph{Other GPUs.} We repeat the timing, factorial, scaling, end-to-end confirmation, and determinism
 experiments on an RTX~5090 and on one H100 of a shared cluster, the latter in a container with the same Python
 packages. Code, checkpoints, states, and seeds are the same, and the kernels come from the same library builds.
-Every speedup of \sys compares two configurations on the same GPU.
+A second RTX~3090 in another machine (same driver and libraries) runs the controls in \cref{tab:matched,sec:shareeval}
+and the cross-machine checks. Every speedup of \sys compares two configurations on the same GPU.
 
 \subsection{Decision quality versus cost}
 \label{sec:quality}
@@ -611,9 +612,9 @@ Doubling the candidates picks a candidate that the evaluation scores higher on \
 and lower on \SixteenWorse{} (sign test $p=\SixteenSignP$), at twice the decision time.
 
 Restricting the comparison to the official candidates, CRN $2\times1$ selects the evaluation's top candidate
-in \AgreeCrnLo--\AgreeCrnHi{} of decisions across the three GPUs. On the RTX~5090 and H100, respectively, the
-official planner does so in \BwAgreeOff{} and \HpAgreeOff{}. CRN's total regret (the gap to the best candidate,
-summed over states) is \BwRegretRatio{} and \HpRegretRatio{} of the corresponding official totals. With a fresh seed set per state, drawn three times
+in \AgreeCrnLo--\AgreeCrnHi{} of decisions across the three GPUs, and the official planner in \AgreeOffLo--\AgreeOffHi.
+CRN's total regret (the gap to the best candidate, summed over states) is \RegretRatioLo--\RegretRatioHi{} of the
+official total on each GPU. With a fresh seed set per state, drawn three times
 on the RTX~5090, the two rates are \PssAgreeCrn{} and \PssAgreeOff{} (difference \PssAgreeDiff, CI
 \PssAgreeDiffCI), and CRN captures \PssCapDiff{} (CI \PssCapDiffCI) more of the headroom.
 
@@ -659,7 +660,7 @@ once without future-stage sharing, which gives 400 paired decisions. Sharing cha
 \ShareEffect{} (CI \ShareEffectCI). It does change the chosen candidate in \ShareChangeLo--\ShareChangeHi{} of
 decisions, and the changes go both ways. Sharing also changes the batch shape, because the reference row runs alone.
 A control arm without sharing but with the same split into 1 and 7 rows (second RTX~3090; same candidates, seeds, and
-order; \SplitN{} decisions) separates the two. Its other seven rows come out bitwise identical to the 8-row batch in
+order; \SplitN{} decisions) separates the two. The scores of its other seven rows match the 8-row batch bitwise in
 all \SplitRowsSame{} decisions, so the shape changes only \SplitShapeN{} decisions (\SplitShapePct), through the
 first row. Reusing the reference row's keys and values changes \SplitShareN{} (\SplitSharePct; $\Delta C=\SplitDelta$,
 CI \SplitDeltaCI), mostly where the top two candidates are close (\SplitClose{} of the closest third, \SplitFar{} of
@@ -706,7 +707,7 @@ some processes and actions differing by $5$--$7\times10^{-3}$ in others, enough 
 the official winner; with autotuning off and deterministic algorithms, fresh processes agree bitwise
 (\cref{app:detdetail}). At scale, a fresh
 \sys process reproduced the candidates, scores, and decisions of all 100 confirmation states bitwise on each of the
-three GPUs, and a second RTX~3090 in another machine (same driver and libraries) makes the same 100 decisions, with
+three GPUs, and the second RTX~3090 makes the same 100 decisions, with
 identical candidates and scores on the \XmN{} states we compared bitwise. Restricted to a part of its SMs, it does not (\cref{tab:det,app:detdetail}).
 
 \paragraph{Batch shape.} Within a process and without sharing, reversing a batch's row order, replacing half of its rows, or duplicating
@@ -840,11 +841,11 @@ on each fixed hardware and software configuration. On RoboCasa, greater ranking 
 higher task success. Closed-loop evaluation on ALOHA remains future work.
 
 \section*{Workload Distribution}
-\todo{From paper/team\_info.md.} \textbf{Ting-Wei Lin:} \todo{contribution}. \textbf{Hsiang-Sheng Huang:}
+\textbf{Ting-Wei Lin:} \todo{contribution}. \textbf{Hsiang-Sheng Huang:}
 \todo{contribution}. \textbf{Jui-Yu Wang:} \todo{contribution}. \textbf{Li-Lun Tseng:} \todo{contribution}.
 
 \begin{acks}
-\todo{Acknowledgments from paper/team\_info.md, or drop this sentence.} Generative AI disclosure: we used AI
+\todo{Acknowledgments, or drop this sentence.} Generative AI disclosure: we used AI
 assistants (Claude Code) to help write the experiment and analysis scripts, check results, and draft and edit the
 text. The authors reviewed all code, numbers, and text. \todo{The team confirms this statement.}
 \end{acks}
@@ -999,6 +1000,7 @@ the RTX~3090, RTX~5090, and H100, respectively. All runs use the same upstream r
 (PyTorch 2.7.0, CUDA 12.8, cuDNN 9.7.1, FlashAttention 2.7.3, Transformer Engine 2.2), in eager mode on one idle GPU.
 The RTX~3090 (24\,GB, 82 SMs) uses driver 595.99. The RTX~5090 (32\,GB, 170 SMs) uses driver 580.178 on a Core
 Ultra 7 265K host. The H100 SXM (80\,GB, 132 SMs) uses driver 550.127 on a dual Xeon Platinum 8480+ host.
-The second RTX~3090 (driver 595.99, Core i7-9700 host) serves only the cross-machine and SM-count checks.
+The second RTX~3090 (driver 595.99, Core i7-9700 host) runs the matched-budget and split controls and the
+cross-machine and SM-count checks.
 
 \end{document}

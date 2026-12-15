@@ -12,7 +12,7 @@
   `ppopp/authors.local.tex` (git-ignored) and fill it in before building the PDF to submit.
 
 ```bash
-cd paper/ppopp && latexmk -pdf main.tex     # build in place; -outdir breaks the relative bibliography path
+cd paper/ppopp && latexmk -g -pdf main.tex  # in place (-outdir breaks the bibliography path); -g also picks up a new authors.local.tex
 bash paper/check_submission.sh              # tests, macros, abstract, build, page limit, front matter, fonts
 ```
 

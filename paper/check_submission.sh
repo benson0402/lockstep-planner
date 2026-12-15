@@ -31,7 +31,7 @@ for tool in latexmk pdftotext pdfinfo pdffonts; do
 done
 cp -r paper "$TMP/"
 P="$TMP/paper/ppopp/main.pdf"
-if (cd "$TMP/paper/ppopp" && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex >build.out 2>&1); then
+if (cd "$TMP/paper/ppopp" && latexmk -g -pdf -interaction=nonstopmode -halt-on-error main.tex >build.out 2>&1); then
   log="$TMP/paper/ppopp/main.log"
   und=$(grep -cE "(Reference|Citation).*undefined" "$log")
   ovf=$(grep -c "Overfull" "$log")
