@@ -116,7 +116,7 @@ def main():
     from cosmos_policy.experiments.robot.aloha import deploy as D
 
     out = out_dir(f"ar5/{a.run}")
-    save_json(dict(args=vars(a)), out / "config.json")
+    save_json(dict(args=vars(a), share_future=share_future), out / "config.json")  # auto 實際選到的值也記下來
     pl = Planner(FastAR(D.PolicyServer(D.DeployConfig(**PLANNING_CFG))))
     save_json(env_info() | {"cudnn_after_load": fix_cudnn(True)}, out / "env.json")
     base0 = pl.base
