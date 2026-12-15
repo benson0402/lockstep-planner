@@ -42,7 +42,7 @@ For one state, captured headroom **C** is the reference score of the selected ac
 
 ## Rerun inference on an NVIDIA GPU
 
-Use a Linux x86-64 CUDA host and one idle device. Archived setups used RTX 3090 (24 GB, 82 SMs, driver 595.99), RTX 5090 (32 GB, 170 SMs, 580.178) and H100 SXM (80 GB, 132 SMs, 550.127). Runs used Python 3.10, PyTorch 2.7.0+cu128 in eager mode, CUDA 12.8, cuDNN 9.7.1, FlashAttention 2.7.3, Transformer Engine 2.2 and bf16. The upstream lockfile supplies the GPU environment. The original installations used uv 0.8.12.
+Use a Linux x86-64 CUDA host and one idle device. [Hardware and environment](#hardware-and-environment) lists the GPUs and software of the archived runs. The upstream lockfile supplies the same GPU environment. The original installations used uv 0.8.12.
 
 Obtain access to [Cosmos Predict2](https://huggingface.co/nvidia/Cosmos-Predict2-2B-Video2World) under its terms. Weights and demonstrations are downloaded separately. Run the following from the repository root.
 
@@ -66,7 +66,7 @@ The initial 100-state AR10 pass alone took roughly 14, 5 and 2 GPU-hours respect
 
 ## Hardware and environment
 
-Every run used one GPU with no other work on it, in PyTorch eager mode with bf16.
+Every run used one GPU, with no other experiment on it, in PyTorch eager mode with bf16.
 
 | GPU | Driver | Host | Used for |
 |---|---|---|---|
