@@ -81,6 +81,7 @@
 | `fetch_aloha.py` | 安裝 | — | 取得 NVIDIA 模型授權後，下載 Cosmos Predict2 tokenizer、ALOHA policy／planning checkpoint 與示範資料 |
 | `paper_figs.py` | 論文 | — | 讀 AR5／AR8／AR10／AR14（三張 GPU）的輸出，經 pgf＋pdflatex 畫 `paper/figures/`（印刷尺寸、字體 ≥ 8 pt） |
 | `paper_numbers.py` | 論文 | — | 從實驗輸出產生 `paper/numbers.tex`（論文中所有數字與表格列） |
+| `paper_abstract.py` | 論文 | — | 從 `paper/ppopp/main.tex` 的摘要產生 `paper/openreview.txt`（純文字；`--check` 只比對） |
 
 ## CPU 測試
 
