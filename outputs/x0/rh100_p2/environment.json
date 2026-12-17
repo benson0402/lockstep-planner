@@ -1,0 +1,151 @@
+{
+ "time": "2026-11-26 18:02:58 +0800",
+ "python": "3.10.18",
+ "torch": "2.7.0+cu128",
+ "torch_cuda": "12.8",
+ "cudnn": 90701,
+ "device": "NVIDIA H100 80GB HBM3",
+ "capability": "9.0",
+ "upstream_commit": "18a2accadf4e7a3531e56754102af5a24d2316da",
+ "upstream_commit_expected": "18a2accadf4e7a3531e56754102af5a24d2316da",
+ "gpu_snapshot": "NVIDIA H100 80GB HBM3, 550.127.08, 4 MiB, 81559 MiB, 0 %, 32, 72.00 W, 700.00 W, 795 MHz, 1980 MHz, 2619 MHz",
+ "venv": "third_party/cosmos-policy/.venv-aloha",
+ "argv": [
+  "experiments/x0_env_record.py",
+  "--run",
+  "rh100_p2"
+ ],
+ "os": "Linux-4.18.0-513.24.1.el8_9.x86_64-x86_64-with-glibc2.36",
+ "kernel": "4.18.0-513.24.1.el8_9.x86_64",
+ "cpu": "CPU(s):                             112\nModel name:                         Intel(R) Xeon(R) Platinum 8480+\nThread(s) per core:                 1\nSocket(s):                          2\nCPU(s) scaling MHz:                 77%",
+ "ram": "total        used        free      shared  buff/cache   available\nMem:            2015         171         925          20         954        1843",
+ "gpu": {
+  "name": "NVIDIA H100 80GB HBM3",
+  "total_memory_GiB": 79.09661865234375,
+  "multi_processor_count": 132,
+  "capability": "9.0",
+  "nvidia_smi": "name, driver_version, vbios_version, pcie.link.gen.max, pcie.link.width.max, power.limit [W], power.max_limit [W], clocks.max.sm [MHz], clocks.max.memory [MHz], persistence_mode, display_active\nNVIDIA H100 80GB HBM3, 550.127.08, 96.00.99.00.01, 5, 16, 700.00 W, 700.00 W, 1980 MHz, 2619 MHz, Enabled, Disabled"
+ },
+ "torch_arch_list": [
+  "sm_75",
+  "sm_80",
+  "sm_86",
+  "sm_90",
+  "sm_100",
+  "sm_120",
+  "compute_120"
+ ],
+ "torch_backends": {
+  "matmul_allow_tf32": false,
+  "cudnn_allow_tf32": true,
+  "cudnn_benchmark_default": false,
+  "cudnn_deterministic_default": false,
+  "float32_matmul_precision": "highest",
+  "flash_sdp": true,
+  "mem_efficient_sdp": true,
+  "cudnn_sdp": true
+ },
+ "packages": {
+  "torch": "2.7.0+cu128",
+  "torchvision": "0.22.0+cu128",
+  "flash-attn": "2.7.3+cu128.torch27",
+  "flash_attn": "2.7.3+cu128.torch27",
+  "transformer-engine": "2.2+cu128.torch27",
+  "transformer_engine": "2.2+cu128.torch27",
+  "natten": "0.21.0+cu128.torch27",
+  "triton": "3.3.0",
+  "xformers": "0.0.30",
+  "numpy": "2.2.6",
+  "huggingface-hub": "0.36.0",
+  "mujoco": "2.3.7",
+  "dm-control": "1.0.14",
+  "nvidia-cudnn-cu12": "9.7.1.26",
+  "nvidia-cublas-cu12": "12.8.3.14",
+  "nvidia-cuda-runtime-cu12": "12.8.57",
+  "nvidia-cuda-nvrtc-cu12": "12.8.61",
+  "nvidia-nccl-cu12": "2.26.2"
+ },
+ "nvcc_on_path": "none",
+ "CUDA_HOME": "third_party/cosmos-policy/.venv-aloha/lib/python3.10/site-packages/nvidia",
+ "repo_commit": "c9fc639d7655c84f6e659ca7d4fe475de5f264a1",
+ "repo_dirty": "M .gitignore\n D a100_plan.md\n M experiments/run_gpu_queue.sh",
+ "submodules": "18a2accadf4e7a3531e56754102af5a24d2316da third_party/cosmos-policy (heads/main)\n-edd9a328b3ec98050f42d194c1419307a79c4d87 third_party/robocasa-cosmos-policy",
+ "upstream_dirty": "",
+ "env_vars": {
+  "HF_HUB_OFFLINE": "1",
+  "CUDA_VISIBLE_DEVICES": "0",
+  "NVIDIA_TF32_OVERRIDE": null,
+  "CUBLAS_WORKSPACE_CONFIG": null,
+  "PYTORCH_CUDA_ALLOC_CONF": null
+ },
+ "kernel_check": {
+  "bf16_matmul": {
+   "ok": true,
+   "max_rel_err": 0.0030060410499572754
+  },
+  "sdpa": {
+   "ok": true,
+   "backends": {
+    "FLASH_ATTENTION": {
+     "ok": true,
+     "max_abs_err": 0.0018513613291728515,
+     "rel_rms_err": 0.0021925571658467976
+    },
+    "EFFICIENT_ATTENTION": {
+     "ok": true,
+     "max_abs_err": 0.0018513613291728515,
+     "rel_rms_err": 0.002203813829508724
+    },
+    "CUDNN_ATTENTION": {
+     "ok": true,
+     "max_abs_err": 0.0018513613291728515,
+     "rel_rms_err": 0.002203743683086775
+    }
+   }
+  },
+  "flash_attn_func": {
+   "ok": true,
+   "max_abs_err": 0.0019131685467256299,
+   "rel_rms_err": 0.0021880065902525844
+  },
+  "transformer_engine_linear": {
+   "ok": true,
+   "max_abs_err": 0.007815361022949219
+  }
+ },
+ "checkpoints": {
+  "nvidia/Cosmos-Predict2-2B-Video2World": {
+   "revision": "f50c09f5d8ab133a90cac3f4886a6471e9ba3f18",
+   "files": {
+    "model-480p-16fps.pt": {
+     "bytes": 3913017214,
+     "sha256": "fbc4f05d948078539cb5d7a8e59b6f40f940e4836b5b8a31dcab03e3e807a6f0"
+    },
+    "tokenizer/tokenizer.pth": {
+     "bytes": 507609880,
+     "sha256": "38071ab59bd94681c686fa51d75a1968f64e470262043be31f7a094e442fd981"
+    }
+   }
+  },
+  "nvidia/Cosmos-Policy-ALOHA-Predict2-2B": {
+   "revision": "68e3f927e98e464a954cc157fd0b37e65e185b45",
+   "files": {
+    "Cosmos-Policy-ALOHA-Predict2-2B.pt": {
+     "bytes": 3913017345,
+     "sha256": "ffd6c761f11a1deb60c87ff185fc93684c24521126d6f635a091cd567a7c79a1"
+    }
+   }
+  },
+  "nvidia/Cosmos-Policy-ALOHA-Planning-Model-Predict2-2B": {
+   "revision": "160f84b260b9a2f2f8807c8d5c6842fa4ca98c65",
+   "files": {
+    "Cosmos-Policy-ALOHA-Planning-Model-Predict2-2B.pt": {
+     "bytes": 3913017345,
+     "sha256": "01431f69c718861eb7388cb71a47221e1e00cea188294285bca82188dff4e94b"
+    }
+   }
+  },
+  "nvidia/Cosmos-Policy-LIBERO-Predict2-2B": null,
+  "nvidia/Cosmos-Policy-RoboCasa-Predict2-2B": null
+ }
+}

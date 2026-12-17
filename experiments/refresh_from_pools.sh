@@ -6,9 +6,9 @@
 #   PY=third_party/cosmos-policy/.venv-aloha/bin/python bash experiments/refresh_from_pools.sh
 #
 # Why: the 3090 AR10 records and the dev/held-out/confirmation allocation JSONs predate the official majority_mean
-# rule (see paper/README.md, "從 git clone 重建時的已知缺口"). This replays them with the current code. Nothing is
-# committed; review the diff, then commit outputs/ar5/scale/official_majority.json, the allocation/noise-model JSONs,
-# paper/numbers.tex, paper/figures, paper/openreview.txt and the rebuilt PDFs.
+# rule (see "Provenance and limits" in ARTIFACT.md). This replays them with the current code. Nothing is
+# committed; review the diff, then commit outputs/ar5/scale/official_majority.json, the allocation/noise-model JSONs
+# and paper/numbers.tex (with the paper source checked out, also paper/figures and paper/openreview.txt).
 set -euo pipefail
 PY=${PY:-python}
 cd "$(dirname "$0")/.."
@@ -34,7 +34,7 @@ $PY experiments/ar5_allocation.py --run scale --runs pool heldout scale
 $PY experiments/ar5_noise_model.py --run pool
 $PY experiments/ar5_noise_model.py --run scale --alloc allocation_scale.json
 $PY experiments/paper_numbers.py
-$PY experiments/paper_abstract.py >/dev/null
+[ ! -f experiments/paper_abstract.py ] || $PY experiments/paper_abstract.py >/dev/null   # only with the paper source
 $PY experiments/paper_figs.py
 set +x
 
@@ -45,6 +45,6 @@ diff <(grep -o '\\newcommand{\\[A-Za-z]*}{.*}' "$BEFORE" | sort) \
 rm -f "$BEFORE"
 echo
 echo "Expected: the paper_numbers.py warnings about raw-mean official selections are gone; the 3090 AgreeOff /"
-echo "RegretRatio (and the abstract's 45-47% / 26-31% ranges) may move by a point or two. Next:"
-echo "  bash paper/check_submission.sh   # rebuilds both PDFs in a scratch copy and checks limits"
-echo "  then rebuild paper/ppopp and paper/icpp (latexmk) and commit."
+echo "RegretRatio (the 45-47% / 26-31% ranges in Section 5.3) may move by a point or two. Next:"
+echo "  ./run.sh check   # CPU tests and the numerical macros (--strict)"
+echo "  then commit the regenerated summaries and paper/numbers.tex."

@@ -107,11 +107,16 @@ def main():
                     help="每個狀態的 base = 原 base + 10_000_000·(K+1) + 10_000·obs（K 由 --replicate 決定）")
     ap.add_argument("--replicate", type=int, default=0)
     ap.add_argument("--no-n16", action="store_true", help="跳過 N=16（B 候選），共同評價只評 S 與 A")
+    # camera-ready：future 階段的條件共用改成可依 GPU 開關。論文的紀錄都是 on；H100 上共用會讓 captured 少 0.040，
+    # auto 在 H100 上關掉、其他 GPU 打開。選 off／auto 時請用新的 --run 名稱，不要和 on 的紀錄混在一起。
+    ap.add_argument("--share-future", choices=("on", "off", "auto"), default="on",
+                    help="最終 pipeline 的 future 階段是否共用觀測 token（auto：H100 off，其他 on）")
     a = ap.parse_args()
+    share_future = a.share_future == "on" or (a.share_future == "auto" and "H100" not in torch.cuda.get_device_name())
     from cosmos_policy.experiments.robot.aloha import deploy as D
 
     out = out_dir(f"ar5/{a.run}")
-    save_json(dict(args=vars(a)), out / "config.json")
+    save_json(dict(args=vars(a), share_future=share_future), out / "config.json")  # auto 實際選到的值也記下來
     pl = Planner(FastAR(D.PolicyServer(D.DeployConfig(**PLANNING_CFG))))
     save_json(env_info() | {"cudnn_after_load": fix_cudnn(True)}, out / "env.json")
     base0 = pl.base
@@ -124,7 +129,7 @@ def main():
     # warmup（不計時）。官方格也跑一次：否則第一個狀態的 pool_off0 要付第一次 24 列 value 呼叫與較大配置的成本
     # （rh100b 上第一個狀態多約 0.8 s）。seed 都是逐列、依位置決定，warmup 不影響任何輸出。
     c = action_condshare(pl, P(obs_list[0]))
-    members(pl, c, "crn0", J=(0, 1), I=(0,), share=True)
+    members(pl, c, "crn0", J=(0, 1), I=(0,), share=share_future)
     pl.obs_index = int(obs_list[0]["id"])
     run_set(pl, pl.action_stage(P(obs_list[0])), sets[0])
 
@@ -149,12 +154,12 @@ def main():
                 rec["t"][f"pool_{s}"] = sync() - t
             np.savez(out / f"obs_{o['id']}.tmp.npz", actions=S["actions"], **{f"members_{k}": v for k, v in pool.items()})
             (out / f"obs_{o['id']}.tmp.npz").rename(out / f"obs_{o['id']}.npz")
-            # 2. 最終 pipeline：條件共用 action＋CRN 2×1＋future 共用
+            # 2. 最終 pipeline：條件共用 action＋CRN 2×1＋future 共用（--share-future）
             t = sync()
             A = action_condshare(pl, P(o), 0)
             rec["t"]["action_condshare_8"] = sync() - t
             t = sync()
-            sc8 = members(pl, A, "crn0", J=(0, 1), I=(0,), share=True).mean((1, 2))
+            sc8 = members(pl, A, "crn0", J=(0, 1), I=(0,), share=share_future).mean((1, 2))
             rec["t"]["plan_final_8"] = sync() - t
             if a.no_n16:
                 B = sc16 = None
@@ -165,7 +170,7 @@ def main():
                 rec["t"]["action_condshare_extra8"] = sync() - t
                 AB = concat([A, B])
                 t = sync()
-                sc16 = members(pl, AB, "crn0", J=(0, 1), I=(0,), share=True).mean((1, 2))
+                sc16 = members(pl, AB, "crn0", J=(0, 1), I=(0,), share=share_future).mean((1, 2))
                 rec["t"]["plan_final_16"] = sync() - t
                 rec["canonical_shape_invariant"] = bool(np.array_equal(sc16[:N], sc8))
             # 3. 共同評價：S、A、B 一起（--no-n16 時只有 S、A），全新 CRN 噪聲，完整 15 成員

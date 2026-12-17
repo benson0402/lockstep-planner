@@ -76,8 +76,11 @@
 | `x6_aloha_batch_kernels.py` | X6（12/01） | AR planning | 一次 value 步的 DiT forward 改 batch size 重跑：第一個分歧的模組、block 0 每個運算單獨的 batch invariance 與 CUDA kernel；`--rowwise` 讓 batch-variant 的小 GEMM 逐樣本計算 |
 | `x7_aloha_rowwise_flip.py` | X7（12/01） | AR planning | 決策層級：X6 的小 GEMM 改成逐樣本後，CRN 2×1 在 chunk 1、2、4、8、16 的分數是否逐位元相同（對照未修改的 chunk 1、8），並量 chunk 8 的計分時間 |
 | `rx5_crossmachine.py` | RX5（12/01） | — | 離線：兩台機器的 AR10 `pipeline.jsonl` 逐位元比較（本機 3090 `local3090` vs 隊友 3090 `scale`） |
+| `control_analysis.py` | RB1（第二張 3090） | — | 離線：彙整 `./run.sh controls` 的輸出（AR13 split control 與逐列比對、AR16 同預算四種配置、依參考前兩名差距分組、短 schedule 的分數位移）→ `outputs/rb1/<tag>/summary.json` |
+| `replay.py` | 重現 | — | 離線、不需 CUDA：從封存的量測重算 README 的表格與對照（`./run.sh`）→ `build/results.json` |
+| `fetch_aloha.py` | 安裝 | — | 取得 NVIDIA 模型授權後，下載 Cosmos Predict2 tokenizer、ALOHA policy／planning checkpoint 與示範資料 |
 | `paper_figs.py` | 論文 | — | 讀 AR5／AR8／AR10／AR14（三張 GPU）的輸出，經 pgf＋pdflatex 畫 `paper/figures/`（印刷尺寸、字體 ≥ 8 pt） |
-| `paper_numbers.py` | 論文 | — | 從實驗輸出產生 `paper/numbers.tex`（論文中所有新數字與表 1、表 2 的列） |
+| `paper_numbers.py` | 論文 | — | 從實驗輸出產生 `paper/numbers.tex`（論文中所有數字與表格列） |
 
 ## CPU 測試
 
@@ -155,7 +158,8 @@ $PY experiments/paper_figs.py                                     # 論文圖表
 $PY experiments/paper_numbers.py                                  # 論文數字 → paper/numbers.tex
 HF_HUB_OFFLINE=1 $RC experiments/ar12_robocasa_crn.py --run main      # RoboCasa CRN，約 50 分鐘
 HF_HUB_OFFLINE=1 $AL experiments/ar13_aloha_share_ablation.py --run main  # future 共用消融，約 2 小時
-# 控制組（未跑）：加 --split-control 另算「1＋7 列、不共用」，analyze 會報 split_control_same_selection，分開共用與批次形狀的效果
+# 控制組：加 --split-control 另算「1＋7 列、不共用」，analyze 會報 split_control_same_selection，分開共用與批次形狀的效果。
+# 第二張 3090 已跑（ar13/l3090rb_split）；完整的對照流程是 ./run.sh controls，CPU 上用 control_analysis.py --tag l3090rb 彙整
 HF_HUB_OFFLINE=1 $AL experiments/ar14_aloha_perf_flip.py --run main  # 效能特性＋形狀翻轉，約 1.7 小時
 HF_HUB_OFFLINE=1 $AL experiments/ar15_aloha_factorial.py --run main  # 2×2 因子實驗，約 30 分鐘
 # 加 --batched-cells：另量「action 批次化、不共用」的官方與 CRN（全批次化 baseline）；預設會 warm up 全部格子、輪換順序（--legacy-order 重現舊流程）
@@ -166,6 +170,7 @@ for t in 1 2 3 4 5; do for m in official fixed; do $AL experiments/ar11_aloha_cu
 $AL experiments/ar11_aloha_cudnn_repro.py --compare                # cudnn 受控實驗，約 20 分鐘
 # 分開兩個 cuDNN 開關（只關 benchmark、deterministic 維持 False）：同樣的迴圈把 official/fixed 換成 nobench，再 --compare
 $AL experiments/ar10_aloha_scale.py --run scale --n-obs 140 --start 40   # 100 個狀態，約 14 小時，可續跑
+# future 階段的條件共用可依 GPU 開關：--share-future on|off|auto（auto 在 H100 上關掉）。封存的紀錄都是 on，其他設定請用新的 --run 名稱
 $PY experiments/ar10_analysis.py --run scale                       # 另存 official_majority.json（官方 majority_mean 重播）
 $PY experiments/ar5_allocation.py --run scale --runs scale          # 確認集 100 個狀態 → allocation_scale.json
 $PY experiments/ar5_noise_model.py --run scale --alloc allocation_scale.json   # 確認集上的高斯模型
