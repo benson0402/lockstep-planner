@@ -1,0 +1,26 @@
+% Author block (input by main.tex). Student IDs and e-mail addresses stay out of the public repository:
+% copy authors.local.tex.example to authors.local.tex (git-ignored) and fill it in before building the
+% camera-ready PDF. Without it the PDF shows red placeholders, which paper/check_submission.sh rejects.
+\InputIfFileExists{authors.local.tex}{}{}
+% With four authors per row, the longer e-mail addresses are wider than their column, so the author block sets
+% e-mails one size smaller and centers each one in its column; one that is still too wide overhangs both sides
+% equally instead of only the right (inside acmart's affiliation font, so nothing else on the page moves).
+\makeatletter
+\let\lockstep@href\href
+\def\lockstep@smallhref#1#2{\makebox[\hsize]{\lockstep@href{#1}{\small#2}}}
+\renewcommand\@affiliationfont{\normalsize\normalfont\let\href\lockstep@smallhref}
+\makeatother
+\providecommand{\idLin}{\todo{ID}}\providecommand{\idHuang}{\todo{ID}}
+\providecommand{\idWang}{\todo{ID}}\providecommand{\idTseng}{\todo{ID}}
+\author{Ting-Wei Lin}
+\affiliation{\position{Student ID \idLin}\institution{National Taiwan University}\city{Taipei}\country{Taiwan}}
+\ifdefined\emailLin\email{\emailLin}\fi
+\author{Hsiang-Sheng Huang}
+\affiliation{\position{Student ID \idHuang}\institution{National Taiwan University}\city{Taipei}\country{Taiwan}}
+\ifdefined\emailHuang\email{\emailHuang}\fi
+\author{Jui-Yu Wang}
+\affiliation{\position{Student ID \idWang}\institution{National Taiwan University}\city{Taipei}\country{Taiwan}}
+\ifdefined\emailWang\email{\emailWang}\fi
+\author{Li-Lun Tseng}
+\affiliation{\position{Student ID \idTseng}\institution{National Taiwan University}\city{Taipei}\country{Taiwan}}
+\ifdefined\emailTseng\email{\emailTseng}\fi

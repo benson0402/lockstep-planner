@@ -69,3 +69,30 @@ def test_figures_draw_without_tex(monkeypatch):
                          "fig_scaling", "fig_per_state"}
     for name, (w, _) in made.items():
         assert w in (PF.COL, PF.FULL), (name, w)
+
+
+PAPER = "paper/ppopp/main.tex"
+needs_paper = pytest.mark.skipif(not os.path.exists(os.path.join(ROOT, PAPER)), reason="no paper source in this checkout")
+
+
+@needs_paper
+def test_every_number_macro_in_the_paper_is_defined():
+    """A macro that looks like a numbers.tex name but is not defined is a typo or a dropped input (for example the
+    RTX 5090 kernel-trace macros that this release no longer generates)."""
+    import re
+    tex = _read(PAPER) + _read("paper/ppopp/authors.tex")
+    defined = {n for n, _ in PN.parse_macros(_read("paper/numbers.tex"))} | set(re.findall(r"\\newcommand\{\\(\w+)\}", tex))
+    generated_style = re.compile(r"^(Bw|Hp|Tab|Ps|Pss|Iid|Ref|Lat|Rc|Flip|Fact|Act|Fut|Nm|Det|Share|Agree|Regret|"
+                                 r"Review|Ete|Repro|Conf|All|Dev|Held|Task|Replay|Istar|Gemm|Util|Tput|Ms|Batch|Mb|Split|"
+                                 r"Shift|T[A-Z]|Speed|Gain|GpuHours|Cudnn|Reseed|Est|AMinus|Cap|Canon|Official|Fwd|Sixteen|Snr)")
+    used = set(re.findall(r"\\([A-Za-z]+)", tex))
+    missing = sorted(n for n in used if generated_style.match(n) and n not in defined)
+    assert not missing, f"undefined macros in {PAPER}: {missing}"
+
+
+@needs_paper
+def test_openreview_abstract_is_up_to_date():
+    """paper/openreview.txt (plain-text title, keywords, abstract for the submission form) matches main.tex."""
+    r = subprocess.run([sys.executable, "experiments/paper_abstract.py", "--check"], cwd=ROOT,
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
